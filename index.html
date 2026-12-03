@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case Studies from Zero: A Hands-on Beginner Guide</title>
+<meta name="description" content="An interactive beginner guide to case studies: the case flow, clarifying questions, issue trees, frameworks, case maths, three fully worked cases, and practice.">
+<style>
+:root{
+  --bg:#faf7f2;--card:#ffffff;--ink:#1d2433;--muted:#5b6475;--line:#e6dfd3;
+  --accent:#0f766e;--accent-ink:#ffffff;--accent-soft:#d9f2ee;
+  --amber:#b45309;--amber-soft:#fdebd0;--bad:#b42318;--bad-soft:#fde4e1;--good:#067647;--good-soft:#dcf5e6;
+  --shadow:0 1px 2px rgba(20,20,20,.05),0 6px 18px rgba(20,20,20,.05);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+[data-theme="dark"]{
+  --bg:#12161d;--card:#1a202a;--ink:#e8ecf3;--muted:#9aa5b8;--line:#2c3544;
+  --accent:#2dd4bf;--accent-ink:#06201d;--accent-soft:#12403c;
+  --amber:#fbbf24;--amber-soft:#3a2d10;--bad:#ff8a80;--bad-soft:#3d1c19;--good:#6ee7a0;--good-soft:#123423;
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;font-size:16.5px}
+h1,h2,h3{font-family:var(--serif);line-height:1.2;margin:0 0 .5em}
+h1{font-size:clamp(2rem,5vw,3rem)}
+h2{font-size:clamp(1.55rem,3.2vw,2.1rem);margin-top:0}
+h3{font-size:1.2rem;margin-top:1.4em}
+p{margin:.6em 0}
+a{color:var(--accent)}
+code,.mono{font-family:var(--mono);font-size:.92em}
+code{background:var(--accent-soft);padding:.1em .4em;border-radius:5px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:50;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 16px}
+.brand{font-family:var(--serif);font-weight:700;font-size:1.1rem;white-space:nowrap}
+.brand span{color:var(--accent)}
+.prog{flex:1;min-width:80px}
+.prog small{display:block;color:var(--muted);font-size:.75rem;line-height:1.1;margin-bottom:3px}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+.icon-btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:7px 11px}
+#menuBtn{display:none}
+@media (max-width:520px){.top{gap:8px;padding:10px 10px}.brand{font-size:.95rem;white-space:normal;line-height:1.1}.prog small{font-size:.7rem}.icon-btn{padding:7px 9px}}
+
+/* layout */
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;max-width:1220px;margin:0 auto;padding:22px 18px 80px}
+nav#nav{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding-right:6px}
+nav#nav a{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink);padding:8px 10px;border-radius:10px;font-size:.95rem}
+nav#nav a:hover{background:var(--accent-soft)}
+nav#nav a.active{background:var(--accent);color:var(--accent-ink);font-weight:600}
+nav#nav a .n{width:24px;height:24px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:.75rem;flex:none;opacity:.85}
+nav#nav a.seen .n{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+nav#nav a.active.seen .n{background:transparent;color:inherit;border-color:currentColor}
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr);padding-left:12px;padding-right:12px}
+  #menuBtn{display:block}
+  nav#nav{display:none;position:fixed;top:60px;left:0;right:0;background:var(--card);z-index:49;border-bottom:1px solid var(--line);padding:10px 14px;max-height:calc(100vh - 60px);box-shadow:var(--shadow)}
+  nav#nav.open{display:block}
+}
+
+section.sec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3.4vw,34px);margin-bottom:24px;box-shadow:var(--shadow)}
+.kicker{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:6px}
+.lead{font-size:1.12rem;color:var(--muted)}
+.callout{border-left:5px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 12px 12px 0;margin:16px 0}
+.callout.warn{border-color:var(--amber);background:var(--amber-soft)}
+.callout.bad{border-color:var(--bad);background:var(--bad-soft)}
+.callout strong:first-child{display:block;margin-bottom:2px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.tile{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg)}
+.tile h4{margin:0 0 4px;font-size:1rem}
+.tile p{margin:.2em 0;color:var(--muted);font-size:.95rem}
+.pill{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);letter-spacing:.03em}
+.pill.easy{background:var(--good-soft);color:var(--good)}
+.pill.med{background:var(--amber-soft);color:var(--amber)}
+.pill.work{background:#e6e4fb;color:#4338ca}
+[data-theme="dark"] .pill.work{background:#2a2754;color:#a5b4fc}
+
+.btn{border:0;background:var(--accent);color:var(--accent-ink);padding:9px 16px;border-radius:10px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+.btn.small{padding:5px 11px;font-size:.88rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input[type=text],input[type=number],input[type=search],select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:8px 11px;width:100%}
+textarea{min-height:90px;resize:vertical}
+input[type=range]{width:100%;accent-color:var(--accent)}
+details{border:1px solid var(--line);border-radius:12px;padding:0 16px;margin:10px 0;background:var(--bg)}
+details>summary{cursor:pointer;padding:12px 0;font-weight:600;list-style:none;display:flex;gap:10px;align-items:center}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▸";color:var(--accent);transition:transform .2s;flex:none}
+details[open]>summary::before{transform:rotate(90deg)}
+details[open]{padding-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:.95rem;margin:10px 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);font-size:.85rem;text-transform:uppercase;letter-spacing:.04em}
+.tablewrap{overflow-x:auto}
+.formula{font-family:var(--mono);background:var(--accent-soft);padding:10px 14px;border-radius:10px;overflow-x:auto;margin:10px 0;font-size:.95rem}
+.out{font-family:var(--serif);font-size:1.9rem;font-weight:700;color:var(--accent)}
+.muted{color:var(--muted)}
+.small{font-size:.88rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tabs button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:7px 14px;border-radius:99px}
+.tabs button[aria-selected=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+/* glossary */
+.term{border:1px solid var(--line);border-radius:14px;padding:12px 15px;background:var(--bg)}
+.term h4{margin:0 0 3px;font-size:1.02rem;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.term p{margin:.25em 0;font-size:.95rem}
+.term .eg{color:var(--muted);font-size:.9rem}
+.term.known{opacity:.62}
+.known-btn{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;font-size:.75rem;padding:2px 8px;white-space:nowrap}
+.term.known .known-btn{background:var(--good-soft);color:var(--good);border-color:var(--good)}
+
+/* step game */
+.cards{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.scard{border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 14px;border-radius:12px;text-align:left;max-width:100%}
+.scard.done{background:var(--good-soft);border-color:var(--good);cursor:default}
+.scard.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ordered{display:flex;gap:8px;flex-wrap:wrap}
+
+/* stepper */
+.stepper{counter-reset:s}
+.st{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0;background:var(--bg)}
+.st.locked{display:none}
+.st h4{margin:0 0 4px}
+.st h4::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:.85rem;margin-right:9px}
+.slider{margin:10px 0}
+.slider label{display:flex;justify-content:space-between;font-size:.92rem}
+.slider label b{color:var(--accent);font-family:var(--mono)}
+
+/* workbench */
+.wb-row{display:grid;grid-template-columns:minmax(120px,2.3fr) 78px minmax(90px,1.2fr) 44px 34px;gap:8px;align-items:center;margin:7px 0}
+.wb-head{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.wb-row .x{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;height:36px}
+@media (max-width:620px){.wb-row{grid-template-columns:1fr 66px 1fr 36px 30px}}
+
+/* practice */
+.q{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0;background:var(--bg)}
+.q.done{border-color:var(--good)}
+.q h4{margin:6px 0;font-family:var(--sans);font-size:1.05rem}
+.hint{background:var(--amber-soft);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:.95rem}
+.model{background:var(--accent-soft);border-radius:10px;padding:10px 14px;margin:8px 0;font-size:.95rem}
+
+/* quiz */
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 14px;margin:7px 0}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{background:var(--good-soft);border-color:var(--good)}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.fb{padding:8px 12px;border-radius:10px;margin-top:8px;font-size:.95rem;background:var(--accent-soft)}
+
+.check{display:flex;gap:10px;align-items:flex-start;margin:7px 0}
+.check input{margin-top:6px;width:18px;height:18px;accent-color:var(--accent);flex:none}
+.big-num{font-family:var(--serif);font-size:2.2rem;font-weight:700;color:var(--accent);line-height:1}
+.statrow{display:flex;gap:22px;flex-wrap:wrap;margin:10px 0}
+.statrow div small{display:block;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px}
+@media print{.top,nav#nav,.btn,.tabs,button{display:none!important}.layout{display:block}section.sec{box-shadow:none;break-inside:avoid}}
+</style>
+<style>
+/* extra styles for the case guide */
+.tree{list-style:none;margin:6px 0;padding-left:0}
+.tree ul{list-style:none;margin:4px 0 4px 14px;padding-left:16px;border-left:2px solid var(--line)}
+.tnode{margin:6px 0}
+.tnode>.th{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tbtn{border:1.5px solid var(--accent);background:var(--accent-soft);color:var(--ink);border-radius:10px;padding:6px 12px;font-weight:600;text-align:left}
+.tbtn.leaf{border-color:var(--line);background:var(--bg);font-weight:500;cursor:default}
+.tq{font-size:.9rem;color:var(--muted);margin:3px 0 3px 4px}
+.reply{background:var(--accent-soft);border-radius:12px;padding:8px 12px;margin:6px 0 6px 18px;font-size:.95rem}
+.reply.ok{background:var(--amber-soft)}
+.reply.poor{background:var(--bad-soft)}
+.qb{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:9px 13px;margin:6px 0}
+.qb:hover:not(:disabled){border-color:var(--accent)}
+.qb:disabled{opacity:.75;cursor:default}
+.brow{display:grid;grid-template-columns:minmax(110px,1.4fr) 3fr 64px;gap:10px;align-items:center;margin:7px 0;font-size:.92rem}
+.btrack{background:var(--line);border-radius:6px;height:22px;display:flex;overflow:hidden}
+.btrack i{display:block;height:100%}
+.seg-wait{background:var(--amber)}
+.seg-work{background:var(--accent)}
+.seg-main{background:var(--accent)}
+.legend{display:flex;gap:14px;font-size:.85rem;color:var(--muted);flex-wrap:wrap;margin:4px 0 8px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.dm input[type=number]{width:70px;padding:6px 8px;text-align:center}
+.dm td,.dm th{padding:6px 8px}
+.sortrow{display:flex;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:7px 12px;margin:6px 0;background:var(--bg);flex-wrap:wrap}
+.sortrow.good{border-color:var(--good);background:var(--good-soft)}
+.sortrow.bad{border-color:var(--bad);background:var(--bad-soft)}
+.checkline{display:flex;gap:8px;align-items:center;margin:4px 0;font-size:.95rem}
+.checkline b.y{color:var(--good)}.checkline b.n{color:var(--bad)}
+.picker .fb{margin-top:8px}
+.script-box{white-space:pre-wrap;font-family:var(--sans);line-height:1.6}
+.metric{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);min-width:130px}
+.metric small{display:block;color:var(--muted)}
+.metric b{font-family:var(--serif);font-size:1.35rem;color:var(--accent)}
+.metric b.neg{color:var(--bad)}
+h5{margin:.9em 0 .3em;font-size:1rem}
+#treeBox ul,#treeBox li{list-style:none}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <button class="icon-btn" id="menuBtn" aria-label="Open section menu" aria-expanded="false">☰</button>
+  <div class="brand">Case Studies <span>from Zero</span></div>
+  <div class="prog">
+    <small id="progText">Visited 0 of 16</small>
+    <div class="bar" role="progressbar" aria-label="Guide progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="progBar"></i></div>
+  </div>
+  <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode" title="Light / dark">🌓</button>
+</header>
+
+<div class="layout">
+<nav id="nav" aria-label="Guide sections"></nav>
+<main>
+
+<!-- 1 START -->
+<section class="sec" id="start" data-title="Start here">
+  <div class="kicker">Welcome</div>
+  <h1>Case studies, from zero</h1>
+  <p class="lead">A case study is a short, realistic <strong>business or organisational problem</strong> that you solve in a structured way: understand it, break it down, look at the facts, and recommend what to do. It can be a conversation with an interviewer or a written exercise.</p>
+
+  <div class="callout">
+    <strong>The golden rule</strong>
+    A case is not a quiz with one hidden right answer. You are being watched for <em>how you think</em>: do you clarify first, build a clear structure, use data, and finish with a firm, practical recommendation?
+  </div>
+
+  <h3>Guesstimate vs case study</h3>
+  <div class="tablewrap"><table>
+    <tr><th></th><th>Guesstimate</th><th>Case study</th></tr>
+    <tr><td><b>Goal</b></td><td>Estimate one number</td><td>Solve a problem and recommend an action</td></tr>
+    <tr><td><b>Tools</b></td><td>Equation, assumptions, rounding</td><td>Issue tree, data analysis, judgement</td></tr>
+    <tr><td><b>Ends with</b></td><td>A number with a range</td><td>A recommendation, risks and next steps</td></tr>
+    <tr><td><b>Link</b></td><td colspan="2">Many cases contain a guesstimate inside them (for example “how big is the opportunity?”). So your earlier practice still counts.</td></tr>
+  </table></div>
+
+  <h3>What the other side is checking</h3>
+  <div class="grid g3">
+    <div class="tile"><h4>1. Understanding</h4><p>Did you grasp the real objective before diving in?</p></div>
+    <div class="tile"><h4>2. Structure</h4><p>Can you split a messy problem into clear, non-overlapping parts?</p></div>
+    <div class="tile"><h4>3. Analysis</h4><p>Can you use numbers and charts to find what actually matters?</p></div>
+    <div class="tile"><h4>4. Judgement</h4><p>Are your ideas practical, given money, time and people?</p></div>
+    <div class="tile"><h4>5. Communication</h4><p>Is your answer clear, top-down and easy to follow?</p></div>
+    <div class="tile"><h4>6. Composure</h4><p>Do you stay calm when you hit an error or a hint?</p></div>
+  </div>
+
+  <div class="callout warn">
+    <strong>Find out the exact format</strong>
+    Your interviewers may use business-style cases, program or operations cases (how to run something better), or a written exercise. This guide teaches the method common to all of them, with examples from all three. If you can, ask the recruiter what format to expect, and how long you will get.
+  </div>
+
+  <h3>How to use this guide</h3>
+  <ol>
+    <li>Go in order. Sections 1 to 7 teach the method, sections 8 to 10 apply it to three full cases, and the rest builds delivery and practice.</li>
+    <li>Do every interactive part. Pause and answer in your head before clicking reveal.</li>
+    <li>Progress and notes are saved only in your own browser.</li>
+  </ol>
+</section>
+
+<!-- 2 TERMS -->
+<section class="sec" id="terms" data-title="Key terminology">
+  <div class="kicker">Step 1</div>
+  <h2>Key terminology</h2>
+  <p class="lead">Learn this vocabulary first. Tap “Got it” on the ones you already understand.</p>
+  <div class="row" style="margin:12px 0">
+    <input type="search" id="termSearch" placeholder="Search a term…" aria-label="Search glossary" style="max-width:340px">
+    <span class="muted small" id="termCount"></span>
+  </div>
+  <div class="grid g2" id="termGrid"></div>
+</section>
+
+<!-- 3 FLOW -->
+<section class="sec" id="flow" data-title="The case flow">
+  <div class="kicker">Step 2</div>
+  <h2>The case flow: 7 steps for any case</h2>
+  <p class="lead">Almost every case, whatever the topic, follows the same rhythm. Learn the rhythm and a new topic is just a variation. Frameworks are starting points, not scripts.</p>
+
+  <details open><summary>1. Listen and take notes</summary>
+    <p>Write down the <strong>company/organisation</strong>, the <strong>problem</strong>, key <strong>numbers</strong> (exactly as said) and any <strong>constraints</strong> (budget, time, place). Do not start solving yet.</p>
+  </details>
+  <details><summary>2. Recap and clarify the objective</summary>
+    <p>Repeat the problem in your own words to confirm you understood. Then ask 2 to 4 sharp questions about the goal, scope and constraints.</p>
+    <div class="formula">“So the client is [who], the problem is [what], and success means [goal] by [when]. Is that right?”</div>
+  </details>
+  <details><summary>3. Structure: ask for a minute</summary>
+    <p>Say “Could I take a minute to organise my thoughts?” Then build a short <strong>issue tree</strong> with 3 or 4 main branches that do not overlap and together cover the problem. Tailor it to this case rather than reciting a memorised framework.</p>
+  </details>
+  <details><summary>4. Share your structure and your first hypothesis</summary>
+    <p>Walk through the branches briefly, then say where you would start and why: “My initial hypothesis is that the cause lies in costs, so I’d like to start there.” A hypothesis is a <em>working guess to test</em>, not a final answer.</p>
+  </details>
+  <details><summary>5. Lead the analysis</summary>
+    <p>Go branch by branch. Ask for the data you need and say why you want it. Keep the interviewer in the loop: tell them what you will do next.</p>
+  </details>
+  <details><summary>6. Do the maths and find the “so what”</summary>
+    <p>Calculate calmly, using rounded numbers. After each result, say what it <strong>means</strong> for the problem: “So the issue is X, which tells us to look at Y.”</p>
+  </details>
+  <details><summary>7. Recommend: answer first</summary>
+    <p>Give your answer in one sentence, then 2 or 3 reasons with numbers, then the main <strong>risks</strong>, then <strong>next steps</strong>. Tie it back to the original objective.</p>
+  </details>
+
+  <h3>Game: put the steps in order</h3>
+  <p class="muted">Click the steps in the order you would do them.</p>
+  <div class="cards" id="stepCards"></div>
+  <div class="ordered" id="stepOrdered"></div>
+  <p id="stepMsg" aria-live="polite" class="small"></p>
+  <button class="btn ghost small" id="stepReset">Shuffle again</button>
+</section>
+
+<!-- 4 CLARIFY -->
+<section class="sec" id="clarify" data-title="Clarifying questions">
+  <div class="kicker">Step 3</div>
+  <h2>Clarifying questions: ask less, ask sharper</h2>
+  <p class="lead">Good questions pin down the <strong>goal</strong>, <strong>scope</strong> and <strong>constraints</strong>. Poor ones ask for things already given, or things that do not change your analysis. Aim for 3 to 4 sharp questions.</p>
+  <div class="grid g3">
+    <div class="tile"><h4>Objective</h4><p>What does success look like? By when?</p></div>
+    <div class="tile"><h4>Scope</h4><p>Which products, places, people are in or out?</p></div>
+    <div class="tile"><h4>Constraints</h4><p>Budget, time, people, rules: what can’t change?</p></div>
+  </div>
+  <h3>Practice: pick the questions you would ask</h3>
+  <div class="tabs" id="clTabs" role="tablist"></div>
+  <p id="clPrompt" class="callout"></p>
+  <div id="clBody"></div>
+  <div class="row small" style="margin-top:8px"><b id="clScore"></b><button class="btn ghost small" id="clReset">Reset this prompt</button></div>
+</section>
+
+<!-- 5 TREES -->
+<section class="sec" id="trees" data-title="Issue trees & MECE">
+  <div class="kicker">Step 4</div>
+  <h2>Issue trees and MECE</h2>
+  <p class="lead">An <strong>issue tree</strong> splits one big question into smaller questions. It must be <strong>MECE</strong>: <em>Mutually Exclusive</em> (branches do not overlap) and <em>Collectively Exhaustive</em> (together they cover everything).</p>
+  <div class="grid g3">
+    <div class="tile"><h4>Maths-based</h4><p>A formula splits the problem, e.g. Profit = Revenue − Costs. Formulas are naturally MECE, so start here when numbers are involved.</p></div>
+    <div class="tile"><h4>Process-based</h4><p>Follow the steps in order, e.g. Awareness → Sign-up → Attendance → Result. Good for “where is the leak?”.</p></div>
+    <div class="tile"><h4>Segment-based</h4><p>Split by type, e.g. urban/rural or new/existing customers. Good for “who is affected?”.</p></div>
+  </div>
+  <div class="callout"><strong>Two kinds of tree</strong>A <em>diagnostic</em> tree asks “why is this happening?” A <em>solution</em> tree asks “how can we fix it?”. Most cases need the first, then the second.</div>
+
+  <h3>Explore: the profit tree</h3>
+  <p class="muted">Click any box to expand it and see the questions you would ask at that branch. This is the most common tree in business cases.</p>
+  <div id="treeBox" class="tile"></div>
+
+  <h3>Spot the MECE split</h3>
+  <p class="muted">Pick the split that is MECE.</p>
+  <div id="meceBox"></div>
+
+  <h3>Sort the causes</h3>
+  <p class="muted">“A café’s profit fell.” Is each cause a <b>Revenue</b> issue or a <b>Cost</b> issue?</p>
+  <div id="sortBox"></div>
+  <p id="sortMsg" class="small" aria-live="polite"></p>
+</section>
+
+<!-- 6 FRAMEWORKS -->
+<section class="sec" id="frameworks" data-title="Framework toolkit">
+  <div class="kicker">Step 5</div>
+  <h2>Framework toolkit</h2>
+  <p class="lead">Know a handful of common structures as <em>building blocks</em>, then adapt them to the case in front of you. Reciting a memorised framework is a classic mistake; a structure tailored to the objective is what impresses.</p>
+  <div class="tabs" id="fwTabs" role="tablist"></div>
+  <div class="tile" id="fwBody" role="tabpanel" aria-live="polite"></div>
+</section>
+
+<!-- 7 MATHS -->
+<section class="sec" id="maths" data-title="Case maths & charts">
+  <div class="kicker">Step 6</div>
+  <h2>Case maths and reading charts</h2>
+  <p class="lead">Case maths is mostly percentages, margins and simple multiplication. The skill that matters most is turning numbers into a <strong>“so what”</strong>: what do they mean for the decision?</p>
+
+  <h3>Formulas to know</h3>
+  <div class="tablewrap"><table>
+    <tr><th>Idea</th><th>Formula</th><th>Example</th></tr>
+    <tr><td>Profit</td><td>Revenue − Costs</td><td>₹19 cr − ₹16 cr = ₹3 cr</td></tr>
+    <tr><td>Revenue</td><td>Price × Quantity</td><td>₹180 × 10 lakh orders</td></tr>
+    <tr><td>Margin</td><td>Profit ÷ Revenue</td><td>3 ÷ 19 ≈ 16%</td></tr>
+    <tr><td>% change</td><td>(New − Old) ÷ Old</td><td>From 50 to 60 is +20%</td></tr>
+    <tr><td>Break-even volume</td><td>Fixed costs ÷ (Price − Variable cost per unit)</td><td>₹60,000 ÷ (₹50 − ₹30) = 3,000 units</td></tr>
+    <tr><td>Return on investment</td><td>Profit ÷ Investment</td><td>₹2 lakh gain ÷ ₹10 lakh = 20%</td></tr>
+    <tr><td>Cost per beneficiary</td><td>Total cost ÷ People served</td><td>₹1.5 cr ÷ 3,000 children = ₹5,000</td></tr>
+    <tr><td>Cost-effectiveness</td><td>Cost ÷ Outcomes achieved</td><td>Cost per child who moves up a reading level</td></tr>
+  </table></div>
+
+  <h3>Break-even calculator</h3>
+  <div class="grid g2">
+    <div>
+      <div class="slider"><label for="beP">Price per unit (₹) <b id="beP_v"></b></label><input type="range" id="beP" min="10" max="200" step="1" value="50"></div>
+      <div class="slider"><label for="beV">Variable cost per unit (₹) <b id="beV_v"></b></label><input type="range" id="beV" min="0" max="190" step="1" value="30"></div>
+      <div class="slider"><label for="beF">Fixed costs (₹ thousand) <b id="beF_v"></b></label><input type="range" id="beF" min="10" max="500" step="5" value="60"></div>
+      <div class="slider"><label for="beN">Expected units sold <b id="beN_v"></b></label><input type="range" id="beN" min="100" max="20000" step="100" value="4000"></div>
+    </div>
+    <div class="tile" id="beOut" aria-live="polite"></div>
+  </div>
+
+  <h3>Drill: percentages</h3>
+  <p class="muted small">Answer within 2 percentage points. Type a plain number (no % sign).</p>
+  <div class="tile">
+    <p class="small muted" id="pdMeta"></p>
+    <p style="font-size:1.25rem;font-family:var(--serif);margin:6px 0" id="pdQ"></p>
+    <div class="row"><input type="number" id="pdIn" step="any" placeholder="Answer (%)" style="max-width:180px" aria-label="Answer in percent"><button class="btn" id="pdCheck">Check</button><button class="btn ghost" id="pdSkip">Skip</button></div>
+    <p id="pdFb" aria-live="polite" style="min-height:2.2em"></p>
+  </div>
+
+  <h3>Chart reading: describe, then say “so what”</h3>
+  <div class="callout"><strong>An insight = what you see + what it means + what to do</strong>“Costs went up” is only a description. “Ingredient cost per order rose about 17% over the year, so we should look at supplier prices” is an insight.</div>
+  <div class="grid g2">
+    <div class="tile">
+      <b>Chart A: ingredient cost per order (₹)</b>
+      <div id="ch1"></div>
+      <p class="small"><b>Which statement is the best insight?</b></p>
+      <div id="ch1Q"></div>
+    </div>
+    <div class="tile">
+      <b>Chart B: how many people complete each stage</b>
+      <div id="ch2"></div>
+      <p class="small"><b>Where is the biggest leak, in percentage terms?</b></p>
+      <div id="ch2Q"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 CASE 1 -->
+<section class="sec" id="case1" data-title="Case 1: Profit drop">
+  <div class="kicker">Worked case 1 · Business</div>
+  <h2>Chai Corner: why did profit fall?</h2>
+  <div class="callout"><strong>The prompt</strong>“Chai Corner is a chain of 12 cafés in Bangalore. Over the last year its profit fell by about 40%. The owner wants to know why, and what to do.”</div>
+  <p class="lead">Work through it one step at a time. Pause and think before you click “Next step”.</p>
+
+  <div class="stepper" id="c1">
+    <div class="st" data-i="0">
+      <h4>Recap and clarify</h4>
+      <p><em>“So Chai Corner’s profit fell about 40% this year, and we want to find the cause and fix it. May I ask a few questions?”</em></p>
+      <ul>
+        <li><b>Goal?</b> Return to last year’s profit within 12 months.</li>
+        <li><b>Where?</b> Fairly similar across all 12 outlets, so it is not one bad café.</li>
+        <li><b>Constraints?</b> No closing of outlets. Menu and price changes are possible, and the budget is limited.</li>
+        <li><b>Anything big change?</b> No new outlets and no major new competitor.</li>
+      </ul>
+    </div>
+    <div class="st locked" data-i="1">
+      <h4>Structure: which would you choose?</h4>
+      <div class="picker" id="c1Pick"></div>
+    </div>
+    <div class="st locked" data-i="2">
+      <h4>Ask for data (click to ask)</h4>
+      <p class="muted small">Hypothesis: “Since profit = revenue − costs, I’ll first check which side moved.”</p>
+      <div class="row"><button class="btn ghost small" data-c1d="rev">Ask for revenue data</button><button class="btn ghost small" data-c1d="cost">Ask for cost data</button></div>
+      <div id="c1Data"></div>
+    </div>
+    <div class="st locked" data-i="3">
+      <h4>Analysis: find the “so what”</h4>
+      <div id="c1Calc"></div>
+    </div>
+    <div class="st locked" data-i="4">
+      <h4>Test a recommendation: price vs volume</h4>
+      <p>Raising price helps profit, but some customers may leave. Move the sliders to find how much risk you can afford.</p>
+      <div class="slider"><label for="c1p">Price increase per order <b id="c1p_v"></b></label><input type="range" id="c1p" min="0" max="20" step="1" value="6"></div>
+      <div class="slider"><label for="c1d">Orders lost because of it <b id="c1d_v"></b></label><input type="range" id="c1d" min="0" max="15" step="0.5" value="3"></div>
+      <div class="row">
+        <div class="metric"><small>New profit</small><b id="c1np"></b></div>
+        <div class="metric"><small>Last year’s profit</small><b>₹3.0 cr</b></div>
+        <div class="metric"><small>Break-even order loss</small><b id="c1be"></b></div>
+      </div>
+      <p id="c1msg" class="small" style="margin-top:8px"></p>
+    </div>
+    <div class="st locked" data-i="5">
+      <h4>Recommendation (model answer)</h4>
+      <div class="model" style="background:var(--accent-soft);border-radius:10px;padding:12px 14px">
+        <p><b>Answer:</b> The profit fall is a <em>cost</em> problem, mainly ingredients. I recommend renegotiating supplier prices first and, as a backup, a small price rise on selected items.</p>
+        <p><b>Reasons:</b> (1) Revenue is flat, so demand is not the issue. (2) Costs rose by ₹1.2 cr and ingredients are ₹1.0 cr of that, about 83%. (3) A ₹6 price rise adds about ₹0.65 cr if volumes hold, and it stays ahead of today’s profit unless more than about 5% of orders are lost.</p>
+        <p><b>Risks:</b> Customers may be price-sensitive, and supplier talks may take a quarter. Ingredient prices could rise further.</p>
+        <p><b>Next steps:</b> Collect quotes from three suppliers this month; pilot the price change in 3 outlets and track orders weekly.</p>
+      </div>
+    </div>
+  </div>
+  <div class="row"><button class="btn" id="c1Next">Next step →</button><button class="btn ghost" id="c1Reset">Start over</button></div>
+</section>
+
+<!-- 9 CASE 2 -->
+<section class="sec" id="case2" data-title="Case 2: Program scale-up">
+  <div class="kicker">Worked case 2 · Program / social sector</div>
+  <h2>Read Right: should the program scale?</h2>
+  <div class="callout"><strong>The prompt</strong>“Read Right is an NGO that runs after-school reading support in 100 village centres. A funder is considering paying for expansion to 300 centres and has asked for advice. Should it go ahead?”</div>
+  <p class="lead">Notice how the logic is the same as the café, but the questions change: is it working, can it be delivered at scale, is it worth the money?</p>
+
+  <div class="stepper" id="c2">
+    <div class="st" data-i="0">
+      <h4>Recap and clarify</h4>
+      <p><em>“So the funder wants a recommendation on expanding Read Right from 100 to 300 centres. May I confirm a few things?”</em></p>
+      <ul>
+        <li><b>What outcome matters?</b> Children’s reading levels.</li>
+        <li><b>Budget and timeline?</b> The funder can give up to ₹3 crore per year in total, and wants a decision this quarter.</li>
+        <li><b>Where would new centres be?</b> The same state, in similar districts.</li>
+        <li><b>Capacity?</b> Each centre serves about 30 children with one tutor.</li>
+      </ul>
+    </div>
+    <div class="st locked" data-i="1">
+      <h4>Structure: which would you choose?</h4>
+      <div class="picker" id="c2Pick"></div>
+    </div>
+    <div class="st locked" data-i="2">
+      <h4>Ask for data (click to ask)</h4>
+      <div class="row">
+        <button class="btn ghost small" data-c2d="out">Outcomes</button>
+        <button class="btn ghost small" data-c2d="cost">Costs</button>
+        <button class="btn ghost small" data-c2d="ops">Delivery &amp; staff</button>
+      </div>
+      <div id="c2Data"></div>
+    </div>
+    <div class="st locked" data-i="3">
+      <h4>Analysis: can we afford it, and is it worth it?</h4>
+      <div class="slider"><label for="c2n">Number of centres <b id="c2n_v"></b></label><input type="range" id="c2n" min="100" max="300" step="10" value="300"></div>
+      <div class="slider"><label for="c2c">Cost per child per year <b id="c2c_v"></b></label><input type="range" id="c2c" min="3000" max="8000" step="250" value="5000"></div>
+      <div class="slider"><label for="c2f">How much of the effect survives at scale <b id="c2f_v"></b></label><input type="range" id="c2f" min="40" max="100" step="5" value="100"></div>
+      <div class="row" id="c2Out" aria-live="polite"></div>
+      <p id="c2Msg" class="small" style="margin-top:8px"></p>
+    </div>
+    <div class="st locked" data-i="4">
+      <h4>Recommendation (model answer)</h4>
+      <div class="model" style="background:var(--accent-soft);border-radius:10px;padding:12px 14px">
+        <p><b>Answer:</b> Yes to scaling, but not to 300 centres at once. Fund a phased expansion to about 200 centres, which fits the ₹3 crore budget, and fix tutor retention first.</p>
+        <p><b>Reasons:</b> (1) It works: 60% of children moved up a level vs 25% in comparison villages, a 35-point gain. (2) 300 centres would cost about ₹4.5 crore, 50% over budget; 200 centres costs ₹3 crore. (3) Each extra child helped costs about ₹14,000, and the funder can judge whether that is good value.</p>
+        <p><b>Risks:</b> Tutor turnover of 40% could lower quality at scale; comparison villages may differ from program villages; the effect may shrink in new districts.</p>
+        <p><b>Next steps:</b> Expand in two waves (for example 140, then 200), set a tutor-retention target, and measure reading levels in each wave before releasing more funds.</p>
+      </div>
+    </div>
+  </div>
+  <div class="row"><button class="btn" id="c2Next">Next step →</button><button class="btn ghost" id="c2Reset">Start over</button></div>
+</section>
+
+<!-- 10 CASE 3 -->
+<section class="sec" id="case3" data-title="Case 3: Slow process">
+  <div class="kicker">Worked case 3 · Operations</div>
+  <h2>SkillUp: why is enrolment so slow?</h2>
+  <div class="callout"><strong>The prompt</strong>“SkillUp is a training organisation. It takes about 10 days from the moment someone applies to the moment they are enrolled and onboarded. Participants complain, and the target is 3 days. How can SkillUp get there?”</div>
+  <p class="lead">Process cases ask “where does the time go?”. The trick is to separate <b>work time</b> (someone is actually doing the task) from <b>waiting time</b> (the task sits in a queue).</p>
+
+  <div class="stepper" id="c3">
+    <div class="st" data-i="0">
+      <h4>Recap and clarify</h4>
+      <ul>
+        <li><b>Goal:</b> Average 3 days from application to onboarding, without lowering quality checks.</li>
+        <li><b>Scope:</b> Five steps, from application to welcome email. Volumes are steady.</li>
+        <li><b>Constraints:</b> Small budget; two staff handle verification; software changes are possible but slow.</li>
+      </ul>
+    </div>
+    <div class="st locked" data-i="1">
+      <h4>Structure: which would you choose?</h4>
+      <div class="picker" id="c3Pick"></div>
+    </div>
+    <div class="st locked" data-i="2">
+      <h4>The data: days per step</h4>
+      <div class="legend"><span style="--c:var(--accent)">Work time</span><span style="--c:var(--amber)">Waiting time</span></div>
+      <div id="c3Bars"></div>
+      <div class="callout" id="c3Insight"></div>
+    </div>
+    <div class="st locked" data-i="3">
+      <h4>Pick the fixes (tick to apply)</h4>
+      <p class="muted small">Each fix removes some days. Effort is the difficulty or cost of doing it.</p>
+      <div id="c3Fixes"></div>
+      <div class="row" style="margin-top:8px">
+        <div class="metric"><small>Days saved</small><b id="c3Saved">0</b></div>
+        <div class="metric"><small>New total</small><b id="c3Total">10</b></div>
+        <div class="metric"><small>Target</small><b>3 days</b></div>
+      </div>
+      <p id="c3Msg" class="small" style="margin-top:8px"></p>
+    </div>
+    <div class="st locked" data-i="4">
+      <h4>Recommendation (model answer)</h4>
+      <div class="model" style="background:var(--accent-soft);border-radius:10px;padding:12px 14px">
+        <p><b>Answer:</b> The delay is internal waiting, mainly in document verification. Fix that first with quick wins, then automate, to get from 10 days to about 3.</p>
+        <p><b>Reasons:</b> (1) About 9 of the 10 days are waiting, not work. (2) Verification alone is about half of the total time. (3) Three low-effort changes (delegated approvals, automated welcome email, parallel checks) save about 2.6 days; with the larger fixes the total reaches the target.</p>
+        <p><b>Risks:</b> Looser approval rules could let errors through; automation needs time and a budget.</p>
+        <p><b>Next steps:</b> Start delegated approvals next week, pilot online document upload in the next intake, and report average days every week.</p>
+      </div>
+    </div>
+  </div>
+  <div class="row"><button class="btn" id="c3Next">Next step →</button><button class="btn ghost" id="c3Reset">Start over</button></div>
+</section>
+
+<!-- 11 DECIDE -->
+<section class="sec" id="decide" data-title="Trade-offs & decisions">
+  <div class="kicker">Step 7</div>
+  <h2>Trade-offs and decisions</h2>
+  <p class="lead">Real cases end in a choice between imperfect options. Good candidates compare options on a few <strong>criteria</strong>, weigh them by importance, and then check whether the answer changes if the weights change.</p>
+  <div class="callout"><strong>Impact vs effort</strong>A quick filter: do high-impact, low-effort things first (“quick wins”); plan high-impact, high-effort ones; question low-impact ones.</div>
+
+  <h3>Try it: which option for Read Right?</h3>
+  <p class="muted small">Option A: expand to 100 new villages. B: deepen the existing 100 centres (more hours). C: pilot digital tutoring. Scores are 1 (poor) to 5 (excellent); for Cost, 5 means cheapest. Change them and see if the winner changes.</p>
+  <div class="tablewrap"><table class="dm" id="dmTable"></table></div>
+  <div class="tile" id="dmOut" aria-live="polite"></div>
+  <div class="callout warn"><strong>Careful</strong>A scoring table <em>supports</em> your judgement; it does not replace it. If the top score surprises you, find out why before you trust it.</div>
+</section>
+
+<!-- 12 RECOMMEND -->
+<section class="sec" id="recommend" data-title="Recommendation builder">
+  <div class="kicker">Step 8</div>
+  <h2>Recommendation builder</h2>
+  <p class="lead">Your final minute decides how the case is remembered. Use the <strong>answer-first</strong> pyramid: one-sentence answer, 2 to 3 supporting reasons, risks, next steps. Say it in under a minute.</p>
+  <div class="grid g2">
+    <div>
+      <label class="small muted" for="rbAns">1. Your answer (one sentence)</label>
+      <input type="text" id="rbAns" placeholder="I recommend that…">
+      <label class="small muted" for="rbR1">2. Reason 1 (with a number)</label>
+      <input type="text" id="rbR1">
+      <label class="small muted" for="rbR2">3. Reason 2</label>
+      <input type="text" id="rbR2">
+      <label class="small muted" for="rbR3">4. Reason 3 (optional)</label>
+      <input type="text" id="rbR3">
+      <label class="small muted" for="rbRisk">5. Main risk</label>
+      <input type="text" id="rbRisk">
+      <label class="small muted" for="rbNext">6. Next steps</label>
+      <input type="text" id="rbNext">
+      <div class="row" style="margin-top:10px"><button class="btn ghost small" id="rbLoad">Load the Chai Corner example</button><button class="btn ghost small" id="rbClear">Clear</button></div>
+    </div>
+    <div>
+      <div class="tile"><b>Your spoken recommendation</b><div class="script-box" id="rbOut" style="margin-top:8px"></div><button class="btn small" id="rbCopy" style="margin-top:8px">Copy</button> <span class="small muted" id="rbCopyMsg"></span></div>
+      <div class="tile" style="margin-top:12px"><b>Checklist</b><div id="rbChecks"></div></div>
+    </div>
+  </div>
+  <h3>Weak vs strong</h3>
+  <div class="grid g2">
+    <div class="tile"><span class="pill med">Weak</span><p class="small">“So, um, costs went up, and maybe revenue too, and there’s competition. I think they could look at marketing or maybe cut costs somewhere, and see what happens.”</p><p class="small muted">No answer first, no numbers, no risk, no next step.</p></div>
+    <div class="tile"><span class="pill easy">Strong</span><p class="small">“I recommend fixing ingredient costs first. Revenue is flat while ingredients rose ₹1 crore of the ₹1.2 crore profit drop. The risk is slow supplier talks, so I’d also pilot a ₹6 price rise in three outlets. Next, collect three supplier quotes this month.”</p><p class="small muted">Answer, evidence, risk, action.</p></div>
+  </div>
+</section>
+
+<!-- 13 MISTAKES -->
+<section class="sec" id="mistakes" data-title="Mistakes & delivery">
+  <div class="kicker">Step 9</div>
+  <h2>Common mistakes and how to deliver</h2>
+  <div class="tablewrap"><table>
+    <tr><th>Mistake</th><th>Do this instead</th></tr>
+    <tr><td>Starting to analyse before confirming the objective</td><td>Recap, then ask what success means.</td></tr>
+    <tr><td>Reciting a memorised framework</td><td>Build a tree tailored to this goal, using standard ideas as building blocks.</td></tr>
+    <tr><td>Overlapping or incomplete branches</td><td>Test each branch: can every idea go in exactly one place?</td></tr>
+    <tr><td>Going silent, or rambling</td><td>Say what you are about to do, do it, then summarise in one sentence.</td></tr>
+    <tr><td>Reporting numbers without meaning</td><td>After every result, say “so what”.</td></tr>
+    <tr><td>Ignoring a hint from the interviewer</td><td>Take hints as help, then adapt your path.</td></tr>
+    <tr><td>Panicking after a maths slip</td><td>Say “let me recheck that”, fix it aloud and move on.</td></tr>
+    <tr><td>Recommendation not tied to the objective</td><td>End by linking back: “This gets us to the goal of…”.</td></tr>
+    <tr><td>No risks or next steps</td><td>Always give at least one risk and one concrete next step.</td></tr>
+  </table></div>
+
+  <h3>Delivery tips for a live case</h3>
+  <ul>
+    <li><b>Use your paper:</b> keep the prompt facts on the left, your structure on the right, and calculations in the middle.</li>
+    <li><b>Think aloud:</b> the interviewer cannot score thinking they cannot hear.</li>
+    <li><b>Signpost:</b> “I’ll look at three things: first revenue, then costs, then…”.</li>
+    <li><b>Be hypothesis-led but flexible:</b> “My hypothesis is X, so I’ll test it. If the data disagrees, I’ll switch.”</li>
+    <li><b>It is fine to ask for a minute</b> to think or to calculate.</li>
+  </ul>
+
+  <h3>If it is a written case or presentation</h3>
+  <div class="grid g2">
+    <div class="tile"><h4>Structure of the write-up</h4><p>1. Recommendation up front (executive summary)<br>2. 3 key findings, each backed by a number or chart<br>3. Options considered and why you chose this one<br>4. Risks and how to reduce them<br>5. Next steps with owners and timing</p></div>
+    <div class="tile"><h4>Style</h4><p>One message per slide or paragraph. A headline that states the insight (“Costs, not demand, drove the drop”), not a label (“Cost analysis”). Short sentences. Label every chart and say the unit.</p></div>
+  </div>
+</section>
+
+<!-- 14 PRACTICE -->
+<section class="sec" id="practice" data-title="Practice cases">
+  <div class="kicker">Step 10</div>
+  <h2>Practice cases</h2>
+  <p class="lead">Solve each with the 7-step flow. Write your clarifying questions, structure, hypothesis and recommendation in the notes box (or on paper). Hints come in stages, and the “structure hint” shows how to set it up, but there is no full solution on purpose.</p>
+  <div class="callout">
+    <strong>After each case, ask yourself</strong>
+    <div class="check"><input type="checkbox" data-chk="0" id="c0"><label for="c0">Did I recap and clarify the objective first?</label></div>
+    <div class="check"><input type="checkbox" data-chk="1" id="c1c"><label for="c1c">Was my structure MECE and tailored to this case?</label></div>
+    <div class="check"><input type="checkbox" data-chk="2" id="c2c"><label for="c2c">Did I state a hypothesis and test it?</label></div>
+    <div class="check"><input type="checkbox" data-chk="3" id="c3c"><label for="c3c">Did I say “so what” after the numbers?</label></div>
+    <div class="check"><input type="checkbox" data-chk="4" id="c4c"><label for="c4c">Did I give an answer-first recommendation with risks and next steps?</label></div>
+  </div>
+  <div class="row"><b id="pracCount"></b><div class="row" id="pracFilter"></div></div>
+  <div id="pracList"></div>
+</section>
+
+<!-- 15 QUIZ -->
+<section class="sec" id="quiz" data-title="Self-check quiz">
+  <div class="kicker">Step 11</div>
+  <h2>Self-check quiz</h2>
+  <p class="lead">Ten questions covering the whole guide. You get an explanation after each answer.</p>
+  <div id="quizBox"></div>
+  <div class="tile" id="quizEnd" style="display:none">
+    <div class="statrow"><div><small>Your score</small><span class="big-num" id="quizScore"></span></div><div><small>Best so far</small><b id="quizBest"></b></div></div>
+    <p id="quizMsg"></p>
+    <button class="btn" id="quizRetry">Try again</button>
+  </div>
+</section>
+
+<!-- 16 PLAN -->
+<section class="sec" id="plan" data-title="Study plan & sources">
+  <div class="kicker">Finish</div>
+  <h2>A 10-day study plan</h2>
+  <div id="planList"></div>
+
+  <h3>Sources and further reading</h3>
+  <p class="muted small">The method follows commonly taught case approaches. The three worked cases and all their numbers are invented for teaching. They are not real organisations or statistics.</p>
+  <ul class="small">
+    <li><a href="https://www.hackingthecaseinterview.com/pages/case-interviews-for-beginners" target="_blank" rel="noopener">Hacking the Case Interview: Case interviews for beginners</a></li>
+    <li><a href="https://managementconsulted.com/case-interview-structure/" target="_blank" rel="noopener">Management Consulted: Case interview structure</a></li>
+    <li><a href="https://luddy.iu.edu/student-portal/career-services/student-resources/case-interviewing.html" target="_blank" rel="noopener">Indiana University Luddy: Case interviewing</a></li>
+    <li><a href="https://www.hackingthecaseinterview.com/pages/issue-trees" target="_blank" rel="noopener">Hacking the Case Interview: Issue trees</a></li>
+    <li><a href="https://www.roadtooffer.com/blog/case-interview-hypothesis-driven" target="_blank" rel="noopener">Road to Offer: Hypothesis-driven case interviews</a></li>
+    <li><a href="https://www.roadtooffer.com/blog/pyramid-principle" target="_blank" rel="noopener">Road to Offer: The Pyramid Principle for case synthesis</a></li>
+    <li><a href="https://managementconsulted.com/case-interview-recommendation/" target="_blank" rel="noopener">Management Consulted: Case interview recommendation</a></li>
+    <li><a href="https://managementconsulted.com/top-10-case-interview-mistakes/" target="_blank" rel="noopener">Management Consulted: Top case interview mistakes</a></li>
+    <li><a href="https://umbrex.com/resources/the-future-consultants-guide-to-case-interviews/the-essential-business-frameworks/" target="_blank" rel="noopener">Umbrex: The essential business frameworks</a></li>
+    <li><a href="https://guide.idinsight.org/?p=86" target="_blank" rel="noopener">IDinsight: Theory of Change case study</a> and <a href="https://case.hks.harvard.edu/topics/program-evaluation" target="_blank" rel="noopener">Harvard Kennedy School: Program evaluation cases</a> (for the program and social-sector side)</li>
+  </ul>
+</section>
+
+</main>
+</div>
+<footer>Made for learning. Progress is stored only in your browser. <button class="btn ghost small" id="resetAll">Reset all progress</button></footer>
+
+<script>
+(function(){
+'use strict';
+const $=(s,r)=>(r||document).querySelector(s);
+const $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+const store={
+  get(k,d){try{const v=localStorage.getItem('cgz_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('cgz_'+k,JSON.stringify(v))}catch(e){}},
+  clear(){try{Object.keys(localStorage).filter(k=>k.indexOf('cgz_')===0).forEach(k=>localStorage.removeItem(k))}catch(e){}}
+};
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const cr=n=>'₹'+(+n).toFixed(2).replace(/\.?0+$/,'')+' cr';
+
+/* ---------- theme & menu ---------- */
+(function(){
+  const saved=store.get('theme',null);
+  const dark=saved?saved==='dark':(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.setAttribute('data-theme',dark?'dark':'light');
+  $('#themeBtn').addEventListener('click',()=>{
+    const d=document.documentElement.getAttribute('data-theme')!=='dark';
+    document.documentElement.setAttribute('data-theme',d?'dark':'light');store.set('theme',d?'dark':'light');
+  });
+  $('#menuBtn').addEventListener('click',()=>{const o=$('#nav').classList.toggle('open');$('#menuBtn').setAttribute('aria-expanded',o)});
+})();
+
+/* ---------- nav & progress ---------- */
+const sections=$$('main section.sec');
+const seen=new Set(store.get('seen',[]));
+const nav=$('#nav');
+nav.innerHTML=sections.map((s,i)=>`<a href="#${s.id}" data-id="${s.id}"><span class="n">${i+1}</span>${esc(s.dataset.title)}</a>`).join('');
+nav.addEventListener('click',e=>{if(e.target.closest('a'))nav.classList.remove('open')});
+function updProg(){
+  const pct=Math.round(seen.size/sections.length*100);
+  $('#progText').textContent='Visited '+seen.size+' of '+sections.length;
+  $('#progBar').style.width=pct+'%';
+  $('.bar').setAttribute('aria-valuenow',pct);
+  $$('#nav a').forEach(a=>a.classList.toggle('seen',seen.has(a.dataset.id)));
+}
+let ticking=false;
+function onScroll(){
+  ticking=false;
+  const line=window.innerHeight*0.4;let cur=sections[0],changed=false;
+  sections.forEach(s=>{
+    const r=s.getBoundingClientRect();
+    if(r.top<=line)cur=s;
+    if(r.top<window.innerHeight*0.6&&r.bottom>0&&!seen.has(s.id)){seen.add(s.id);changed=true}
+  });
+  $$('#nav a').forEach(a=>a.classList.toggle('active',a.dataset.id===cur.id));
+  if(changed){store.set('seen',Array.from(seen));updProg()}
+}
+window.addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+window.addEventListener('resize',onScroll);
+updProg();onScroll();
+
+/* ---------- generic helpers ---------- */
+function stepper(root,nextId,resetId,n){
+  let s=0;
+  const r=()=>{$$('#'+root+' .st').forEach(e=>e.classList.toggle('locked',+e.dataset.i>s));
+    $('#'+nextId).disabled=s>=n-1;$('#'+nextId).textContent=s>=n-1?'All steps shown':'Next step →'};
+  $('#'+nextId).addEventListener('click',()=>{if(s<n-1){s++;r()}});
+  $('#'+resetId).addEventListener('click',()=>{s=0;r()});
+  r();
+}
+function picker(id,opts){
+  const el=$('#'+id);
+  el.innerHTML=opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o.t)}</button>`).join('')+'<div class="fb" style="display:none"></div>';
+  el.addEventListener('click',e=>{
+    const b=e.target.closest('.opt');if(!b)return;const o=opts[+b.dataset.i];
+    $$('.opt',el).forEach(x=>x.classList.remove('right','wrong'));
+    b.classList.add(o.best?'right':'wrong');
+    const fb=$('.fb',el);fb.style.display='block';fb.innerHTML='<b>'+(o.best?'Good choice.':'Not the strongest.')+'</b> '+esc(o.fb);
+  });
+}
+function mcq(id,opts,ok,explain){
+  const el=$('#'+id);let done=false;
+  el.innerHTML=opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')+'<div class="fb" style="display:none"></div>';
+  el.addEventListener('click',e=>{
+    const b=e.target.closest('.opt');if(!b||done)return;done=true;
+    $$('.opt',el).forEach((x,j)=>{x.disabled=true;if(j===ok)x.classList.add('right')});
+    if(+b.dataset.i!==ok)b.classList.add('wrong');
+    const fb=$('.fb',el);fb.style.display='block';fb.innerHTML='<b>'+(+b.dataset.i===ok?'Correct.':'Not quite.')+'</b> '+esc(explain);
+  });
+}
+function bars(rows,max,fmt){
+  return rows.map(r=>`<div class="brow"><span>${esc(r[0])}</span><div class="btrack"><i class="seg-main" style="width:${Math.max(1,r[1]/max*100)}%"></i></div><b>${fmt(r[1])}</b></div>`).join('');
+}
+
+/* ---------- glossary ---------- */
+const TERMS=[
+['Case study','A realistic problem you analyse and solve with structure, data and a recommendation. Can be live (interview) or written.','“Why has profit fallen, and what should we do?”'],
+['Objective','What the client wants to achieve, ideally with a number and a time frame. Always confirm it first.','“Restore profit to last year’s level within 12 months.”'],
+['Clarifying question','A short question that pins down the goal, scope or constraints, not a request for the answer.','“Can the company close outlets or only change prices?”'],
+['Scope','The boundaries of the problem: what is included and excluded.','Only Bangalore outlets; only this year.'],
+['Constraint','A limit you must respect: money, time, people, rules.','A budget of ₹3 crore a year.'],
+['Hypothesis','A working guess about the answer that you then test with data. It can be revised.','“Profit fell because ingredient costs rose.”'],
+['Issue tree','A diagram splitting a big question into smaller sub-questions, branch by branch.','Profit → Revenue / Costs → …'],
+['MECE','“Mutually Exclusive, Collectively Exhaustive”: branches do not overlap and together cover everything.','Revenue and Costs split profit in a MECE way.'],
+['Framework','A reusable way of organising a problem. A starting point to adapt, not a script to recite.','Profitability, market entry, process analysis.'],
+['Driver','A factor that moves the result.','Price, volume, ingredient cost.'],
+['Revenue','Money coming in from sales. Price × quantity.','₹180 average bill × 10.8 lakh orders.'],
+['Fixed cost','A cost that stays the same regardless of volume (in the short run).','Rent, salaried staff.'],
+['Variable cost','A cost that rises with each extra unit sold.','Milk, packaging.'],
+['Profit and margin','Profit = revenue − costs. Margin = profit ÷ revenue (as a %).','₹3 cr profit on ₹19 cr revenue is about 16%.'],
+['Break-even','The point where revenue equals costs, so profit is zero.','Fixed costs ÷ (price − variable cost per unit).'],
+['ROI','Return on investment: profit (or gain) divided by the money invested.','₹2 lakh gain ÷ ₹10 lakh = 20%.'],
+['Unit economics','The revenue and cost for a single unit, such as one order or one beneficiary.','Cost per child served: ₹5,000.'],
+['Segmentation','Splitting a group or market into parts that behave differently.','New vs existing customers; urban vs rural.'],
+['Stakeholder','Anyone affected by or involved in a decision.','Funder, staff, beneficiaries, government.'],
+['KPI','Key performance indicator: a number used to track progress.','Average days to enrol; attendance rate.'],
+['Baseline','The starting measurement to compare progress against.','Reading levels before the program began.'],
+['Input / Output / Outcome / Impact','Input: resources used. Output: what the program delivers. Outcome: the change for people. Impact: the longer-term, attributable change.','Inputs: tutors; Output: 3,000 children tutored; Outcome: better reading; Impact: better school results.'],
+['Theory of change','A map of how and why a program’s activities are expected to lead to its intended results, with the assumptions behind each link.','Tutoring → more practice → higher reading level → stays in school.'],
+['Comparison group','A similar group that did not get the program, used to judge whether the program caused the change.','Villages without centres.'],
+['Cost per beneficiary','Total cost divided by the number of people served.','₹1.5 cr ÷ 3,000 = ₹5,000.'],
+['Cost-effectiveness','Cost per unit of result achieved, not just per person served.','Cost per child who improves a level.'],
+['Pilot','A small trial before a full roll-out, to learn cheaply and reduce risk.','Test a price change in 3 outlets first.'],
+['Scale','Expanding a program or process to many more people or places.','From 100 to 200 centres.'],
+['Trade-off','Gaining something means giving up something else.','Faster approvals vs stricter checks.'],
+['Quick win','A change that is easy to do and helps soon.','An automatic welcome email.'],
+['Bottleneck','The slowest or most limited step that holds back the whole process.','Manual document verification.'],
+['Root cause','The underlying reason, not just the symptom.','Ingredient prices, not “bad sales”.'],
+['Insight / “so what”','A finding that explains what the data means and what to do about it.','“Costs, not demand, drove the drop, so fix suppliers.”'],
+['Synthesis','Pulling the findings together into a clear answer to the original question.','Your final recommendation.'],
+['Pyramid principle','Communicating answer first, then the supporting reasons, then the evidence.','“I recommend X. Three reasons…”'],
+['Risk and next steps','What could go wrong, and the concrete actions to take next. Every recommendation needs both.','“Supplier talks may be slow. Next: collect quotes.”'],
+['80/20 (Pareto)','Often a small number of causes produce most of the effect. Look for the big ones first.','Ingredients explain 83% of the profit fall.']
+];
+const known=new Set(store.get('known',[]));
+function renderTerms(){
+  const q=($('#termSearch').value||'').toLowerCase().trim();
+  const list=TERMS.filter(t=>!q||(t[0]+' '+t[1]+' '+t[2]).toLowerCase().indexOf(q)>-1);
+  $('#termGrid').innerHTML=list.map(t=>`<div class="term ${known.has(t[0])?'known':''}">
+    <h4><span>${esc(t[0])}</span><button class="known-btn" data-t="${esc(t[0])}" aria-pressed="${known.has(t[0])}">${known.has(t[0])?'✓ Got it':'Got it?'}</button></h4>
+    <p>${esc(t[1])}</p><p class="eg">e.g. ${esc(t[2])}</p></div>`).join('')||'<p class="muted">No matching term.</p>';
+  $('#termCount').textContent=known.size+' of '+TERMS.length+' marked as understood';
+}
+$('#termSearch').addEventListener('input',renderTerms);
+$('#termGrid').addEventListener('click',e=>{
+  const b=e.target.closest('.known-btn');if(!b)return;
+  const t=b.dataset.t;known.has(t)?known.delete(t):known.add(t);store.set('known',Array.from(known));renderTerms();
+});
+renderTerms();
+
+/* ---------- step order game ---------- */
+const STEPS=['Listen and take notes','Recap and clarify the objective','Structure: build an issue tree','Share structure and a hypothesis','Lead the analysis and ask for data','Do the maths and find the “so what”','Recommend: answer, reasons, risks, next steps'];
+let stepIdx=0;
+function renderSteps(){
+  stepIdx=0;$('#stepMsg').textContent='';$('#stepOrdered').innerHTML='';
+  $('#stepCards').innerHTML=shuffle(STEPS).map(s=>`<button class="scard" data-s="${esc(s)}">${esc(s)}</button>`).join('');
+}
+$('#stepCards').addEventListener('click',e=>{
+  const b=e.target.closest('.scard');if(!b||b.classList.contains('done'))return;
+  if(b.dataset.s===STEPS[stepIdx]){
+    b.classList.add('done');stepIdx++;
+    $('#stepOrdered').innerHTML=STEPS.slice(0,stepIdx).map((s,i)=>`<span class="pill easy">${i+1}. ${esc(s)}</span>`).join('');
+    $('#stepMsg').textContent=stepIdx===STEPS.length?'🎉 Perfect order. Try saying the seven steps aloud without looking.':'Correct. What comes next?';
+  }else{
+    b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+    $('#stepMsg').textContent='Not yet. Think about what must happen before that step.';
+  }
+});
+$('#stepReset').addEventListener('click',renderSteps);
+renderSteps();
+
+/* ---------- clarifying questions ---------- */
+const CL=[
+ {tab:'Café profit',prompt:'“Chai Corner, a chain of 12 cafés in Bangalore, saw profit fall about 40% last year. The owner wants to know why and what to do.”',
+  qs:[
+   {t:'What is the goal: restore profit to last year’s level, and by when?',k:'good',a:'Yes: back to last year’s level within 12 months.'},
+   {t:'Did profit fall in all outlets, or only some?',k:'good',a:'Fairly similar across all outlets.'},
+   {t:'Are there constraints, such as closing outlets or changing prices?',k:'good',a:'No closures. Menu and price changes are possible; the budget is limited.'},
+   {t:'Did anything big change this year, like a new competitor or new outlets?',k:'good',a:'No new outlets and no major new competitor.'},
+   {t:'Is the profit figure before or after tax?',k:'ok',a:'Operating profit, before tax. (A fair question but low impact; one line is enough.)'},
+   {t:'Has revenue or cost caused the fall?',k:'ok',a:'Good thing to find out, but that is the core of the analysis. Present your structure first, then ask for data.'},
+   {t:'What is the company’s mission statement?',k:'poor',a:'That will not change how you analyse the problem. Skip it.'},
+   {t:'What is the owner’s favourite drink?',k:'poor',a:'Irrelevant to the problem. Save the interviewer’s time.'}]},
+ {tab:'NGO scale-up',prompt:'“Read Right, an NGO, runs after-school reading support in 100 village centres. A funder is considering expansion to 300 centres and wants advice.”',
+  qs:[
+   {t:'What outcome is the funder after? How would they measure success?',k:'good',a:'Improvement in children’s reading levels.'},
+   {t:'What is the funding limit and the decision timeline?',k:'good',a:'Up to ₹3 crore per year in total; a decision is needed this quarter.'},
+   {t:'Would new centres be in similar districts or very different ones?',k:'good',a:'The same state, in similar districts.'},
+   {t:'Are other organisations already working in those villages?',k:'good',a:'A few, but not providing reading support.'},
+   {t:'Do we have evidence that the program works?',k:'ok',a:'Yes, there is data. You can ask for it once you have shared your structure.'},
+   {t:'How many staff does the NGO have?',k:'ok',a:'Around 120. Useful later when you test capacity, not essential now.'},
+   {t:'What colour is the NGO’s logo?',k:'poor',a:'Irrelevant.'},
+   {t:'In what year was the NGO founded?',k:'poor',a:'It does not change your analysis.'}]}
+];
+let clCur=0;const clState={0:[],1:[]};
+function renderCl(){
+  $('#clTabs').innerHTML=CL.map((c,i)=>`<button role="tab" aria-selected="${i===clCur}" data-i="${i}">${esc(c.tab)}</button>`).join('');
+  const c=CL[clCur];$('#clPrompt').innerHTML='<strong>The prompt</strong>'+esc(c.prompt);
+  const asked=clState[clCur];
+  $('#clBody').innerHTML=c.qs.map((q,i)=>{
+    const a=asked.indexOf(i)>-1;
+    return `<button class="qb" data-i="${i}" ${a?'disabled':''}>${esc(q.t)}</button>`+(a?`<div class="reply ${q.k==='good'?'':q.k}"><b>${q.k==='good'?'Useful. ':q.k==='ok'?'Okay, but: ':'Wasted question. '}</b>${esc(q.a)}</div>`:'');
+  }).join('');
+  const g=asked.filter(i=>c.qs[i].k==='good').length,p=asked.filter(i=>c.qs[i].k==='poor').length;
+  $('#clScore').textContent=`Useful questions: ${g} of ${c.qs.filter(q=>q.k==='good').length} · Wasted: ${p} · Asked in total: ${asked.length} (aim for 3 to 4 good ones)`;
+}
+$('#clTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;clCur=+b.dataset.i;renderCl()});
+$('#clBody').addEventListener('click',e=>{const b=e.target.closest('.qb');if(!b||b.disabled)return;clState[clCur].push(+b.dataset.i);renderCl()});
+$('#clReset').addEventListener('click',()=>{clState[clCur]=[];renderCl()});
+renderCl();
+
+/* ---------- profit tree explorer ---------- */
+const TREE={n:'Why did profit fall?',q:'Profit = Revenue − Costs. First find out which side moved.',c:[
+ {n:'Revenue',q:'Did revenue fall? By how much and since when? Is it all products and all places?',c:[
+  {n:'Volume (how many)',q:'Fewer customers, or fewer visits per customer?',c:[{n:'Number of customers',q:'New customers down? Existing customers leaving?'},{n:'Visits per customer',q:'Do regulars come less often?'}]},
+  {n:'Price (how much each)',q:'Is the average bill lower?',c:[{n:'List prices',q:'Were prices cut?'},{n:'Discounts',q:'Are more discounts being given?'},{n:'Product mix',q:'Are customers buying cheaper items?'}]}]},
+ {n:'Costs',q:'Did total costs rise? Which items rose the most?',c:[
+  {n:'Variable costs',q:'Costs per unit sold: ingredients, packaging, delivery fees. Did unit costs rise or wastage increase?'},
+  {n:'Fixed costs',q:'Rent, salaries, utilities. Did any step up or get added?'}]}
+]};
+const treeOpen=new Set(['0']);
+function treeHtml(node,path){
+  const has=node.c&&node.c.length;const open=treeOpen.has(path);
+  let h=`<div class="tnode"><div class="th"><button class="tbtn ${has?'':'leaf'}" ${has?`data-p="${path}" aria-expanded="${open}"`:'tabindex="-1"'}>${has?(open?'▾ ':'▸ '):''}${esc(node.n)}</button></div>`;
+  if(open||!has)h+=node.q?`<div class="tq">${open||!has?'Ask: '+esc(node.q):''}</div>`:'';
+  if(has&&open)h+='<ul>'+node.c.map((c,i)=>'<li>'+treeHtml(c,path+'.'+i)+'</li>').join('')+'</ul>';
+  return h+'</div>';
+}
+function renderTree(){$('#treeBox').innerHTML=treeHtml(TREE,'0')}
+$('#treeBox').addEventListener('click',e=>{const b=e.target.closest('.tbtn');if(!b||!b.dataset.p)return;const p=b.dataset.p;treeOpen.has(p)?treeOpen.delete(p):treeOpen.add(p);renderTree()});
+renderTree();
+
+/* ---------- MECE spotter ---------- */
+const MQ=[
+ {q:'Question: “Who are our customers?” Which split is MECE?',o:['Students / Working professionals / Women','Under 25 / 25 to 45 / Above 45','Rich / Educated / Local'],a:1,e:'Age bands cover everyone and nobody is in two bands. In the others a person can fit several groups (a working woman) and some people fit none.'},
+ {q:'Question: “Why is revenue falling?” Which split is MECE?',o:['Marketing / Competitors / The economy','Price / Volume','Online / Offline / Weekends'],a:1,e:'Revenue = Price × Volume, so the formula itself is MECE. “Weekends” overlaps with online and offline, and the first option misses many possible causes.'},
+ {q:'Question: “Why do few people attend our health camps?” Which split is MECE?',o:['Government / Weather / Staff','Rural / Poor / Women','Not aware / Aware but can’t get there / Aware and able but unwilling'],a:2,e:'This follows the journey of a person, so every non-attender falls into exactly one group. The others mix unrelated ideas or overlap.'},
+ {q:'Question: “Why is our process slow?” Which split is MECE?',o:['Each of the five steps, one by one','Technology / People / Luck','Fast steps / Slow steps'],a:0,e:'Splitting by process step covers the whole journey with no overlap. “Luck” is not actionable and “fast/slow” is vague.'}
+];
+function renderMece(){
+  $('#meceBox').innerHTML=MQ.map((m,i)=>`<div class="tile" style="margin:10px 0"><b>${esc(m.q)}</b><div id="mq${i}"></div></div>`).join('');
+  MQ.forEach((m,i)=>mcq('mq'+i,m.o,m.a,m.e));
+}
+renderMece();
+
+/* ---------- sorting game ---------- */
+const SORT=[['Fewer customers walk in','Revenue'],['The average bill got smaller','Revenue'],['Rent was increased','Cost'],['Milk prices went up','Cost'],['More discount coupons were given','Revenue'],['Staff got a salary hike','Cost'],['Customers stopped buying add-ons','Revenue'],['The electricity bill rose','Cost']];
+const sortAns={};
+function renderSort(){
+  $('#sortBox').innerHTML=SORT.map((s,i)=>{
+    const a=sortAns[i];const cls=a?(a===s[1]?'good':'bad'):'';
+    return `<div class="sortrow ${cls}"><span>${esc(s[0])}</span><span class="row"><button class="btn ghost small" data-i="${i}" data-v="Revenue" ${a?'disabled':''}>Revenue</button><button class="btn ghost small" data-i="${i}" data-v="Cost" ${a?'disabled':''}>Cost</button></span></div>`;
+  }).join('');
+  const n=Object.keys(sortAns).length,ok=Object.keys(sortAns).filter(i=>sortAns[i]===SORT[i][1]).length;
+  $('#sortMsg').textContent=n?`${ok} correct out of ${n} answered.`+(n===SORT.length?(ok===SORT.length?' Perfect: you can place any cause on the right side of the tree.':' Remember: discounts reduce the price you earn, so they sit on the revenue side.'):''):'';
+}
+$('#sortBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;sortAns[+b.dataset.i]=b.dataset.v;renderSort()});
+renderSort();
+
+/* ---------- frameworks ---------- */
+const FW={
+ 'Profitability':{when:'Profit has fallen, or the client wants to improve profit.',tree:['Revenue = Price × Volume (by product, customer, place)','Costs = Fixed + Variable (which item changed?)','Context: market, competitors, seasonality'],qs:['Since when? All products or some?','What changed recently?','Is the fall in revenue, costs or both?'],watch:'Check which side moved before listing ideas. Do not suggest cuts that damage quality or future growth.'},
+ 'Market entry':{when:'A client wants to enter a new place, segment or product.',tree:['Market: size, growth, customer needs','Competition: who is there, how strong','Capabilities: can we deliver, what do we need','Economics: investment, break-even, return','Entry option: build, partner or buy','Risks and exit'],qs:['What is the objective of entering?','Budget and timeline?','Why this market?'],watch:'End with a decision (go, no-go, or go with conditions) and name the one number that would change it.'},
+ 'Growth':{when:'The client wants more reach, revenue or participants.',tree:['Existing customers/areas: sell more, more often','New customers/areas: new segments, new places','New products/services','Constraints: capacity, funding, quality'],qs:['By how much, by when?','Organic growth only or partnerships too?','What limits growth today?'],watch:'More growth is not always good. Check that the organisation can serve the extra demand without hurting quality.'},
+ 'Operations / process':{when:'Something is slow, costly or error-prone.',tree:['Map the steps in order','For each step: work time vs waiting time','Find the bottleneck','Fixes: remove, automate, parallelise, delegate'],qs:['What is the target time or cost?','Where do delays or errors happen?','How many people and tools are involved?'],watch:'Most delay is waiting, not working. Fix the bottleneck first; improving a non-bottleneck step changes little.'},
+ 'Program / impact':{when:'A social or development program is being designed, evaluated or scaled.',tree:['Need: who needs it, how big is the problem','Design: inputs → activities → outputs → outcomes (a theory of change)','Evidence: is it working vs a comparison','Cost: per beneficiary, per result','Delivery at scale: people, quality, partners','Risks and sustainability'],qs:['What outcome defines success?','What is the budget and timeline?','What evidence exists already?'],watch:'Do not confuse outputs (children tutored) with outcomes (children reading better). Check whether results hold up when the program grows.'},
+ 'Pricing':{when:'The client must set or change a price or fee.',tree:['Costs: the minimum you need to cover','Customers: what they value and will pay','Competitors: what alternatives cost','Strategy: access, premium or volume; discounts and scholarships'],qs:['Goal: profit, reach or both?','Who are the customers?','What do alternatives cost?'],watch:'A price that covers cost but ignores what customers will pay is incomplete, and vice versa.'},
+ '3C (quick view)':{when:'A fast way to size up a situation before choosing a detailed tree.',tree:['Company: strengths, capabilities, finances','Customers: needs, segments, behaviour','Competitors: who, how strong, how different'],qs:['What does the company do well?','Who is the customer?','Who else serves them?'],watch:'It is a thinking aid, not an answer. Convert it into a tree tailored to the objective.'}
+};
+let fwCur='Profitability';
+function renderFw(){
+  $('#fwTabs').innerHTML=Object.keys(FW).map(k=>`<button role="tab" aria-selected="${k===fwCur}" data-k="${esc(k)}">${esc(k)}</button>`).join('');
+  const f=FW[fwCur];
+  $('#fwBody').innerHTML=`<p><b>Use it when:</b> ${esc(f.when)}</p><h4>Typical branches</h4><ul>${f.tree.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><h4>Good questions to ask</h4><ul>${f.qs.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><div class="callout warn" style="margin-bottom:0"><strong>Watch out</strong>${esc(f.watch)}</div>`;
+}
+$('#fwTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fwCur=b.dataset.k;renderFw()});
+renderFw();
+
+/* ---------- maths: breakeven ---------- */
+function beCalc(){
+  const P=+$('#beP').value,V=+$('#beV').value,F=+$('#beF').value*1000,N=+$('#beN').value;
+  $('#beP_v').textContent='₹'+P;$('#beV_v').textContent='₹'+V;$('#beF_v').textContent='₹'+(F/1000)+'k';$('#beN_v').textContent=N.toLocaleString('en-IN');
+  const m=P-V;
+  if(m<=0){$('#beOut').innerHTML='<b>Price must be higher than variable cost.</b><p class="muted small">Every extra unit loses money, so there is no break-even.</p>';return}
+  const be=F/m,profit=N*m-F;
+  $('#beOut').innerHTML=`<div class="small muted">Profit per unit</div><b>₹${m}</b>
+    <div class="small muted" style="margin-top:6px">Break-even volume</div><span class="big-num">${Math.ceil(be).toLocaleString('en-IN')} units</span>
+    <div class="small muted" style="margin-top:6px">Profit at ${N.toLocaleString('en-IN')} units</div><b style="color:${profit>=0?'var(--good)':'var(--bad)'}">${profit>=0?'+':'−'}₹${Math.abs(Math.round(profit)).toLocaleString('en-IN')}</b>
+    <p class="small muted" style="margin-top:6px">${N>=be?'You are above break-even by '+Math.round((N/be-1)*100)+'%.':'You need '+Math.ceil(be-N).toLocaleString('en-IN')+' more units to break even.'}</p>`;
+}
+['beP','beV','beF','beN'].forEach(id=>$('#'+id).addEventListener('input',beCalc));
+beCalc();
+
+/* percentage drill */
+const pd={cur:null,score:0,total:0};
+function newPd(focus){
+  if(Math.random()<0.6){
+    const a=pick([80,120,150,200,250,400,500]),pct=pick([-30,-20,-10,10,15,25,40]),b=Math.round(a*(1+pct/100));
+    const ans=(b-a)/a*100;pd.cur={q:`Sales go from ${a} to ${b}. What is the % change?`,ans,hint:`(${b} − ${a}) ÷ ${a}`};
+  }else{
+    const r=pick([200,250,400,500,800]),m=pick([5,8,12,15,18,25,30]),p=r*m/100;
+    pd.cur={q:`Revenue is ₹${r} lakh and profit is ₹${+p.toFixed(1)} lakh. What is the margin (%)?`,ans:m,hint:`${+p.toFixed(1)} ÷ ${r}`};
+  }
+  $('#pdQ').textContent=pd.cur.q;$('#pdIn').value='';$('#pdFb').textContent='';
+  $('#pdMeta').textContent=`Score ${pd.score}/${pd.total}`;
+  if(focus)$('#pdIn').focus({preventScroll:true});
+}
+function checkPd(){
+  const v=parseFloat($('#pdIn').value);if(isNaN(v)){$('#pdFb').textContent='Type a number first.';return}
+  pd.total++;const ok=Math.abs(v-pd.cur.ans)<=2;if(ok)pd.score++;
+  $('#pdFb').innerHTML=(ok?'✅ Correct. ':'❌ Not quite. ')+`Exact: <b>${+pd.cur.ans.toFixed(1)}%</b> <span class="muted">(${pd.cur.hint})</span>`;
+  $('#pdMeta').textContent=`Score ${pd.score}/${pd.total}`;
+  setTimeout(()=>newPd(true),1800);
+}
+$('#pdCheck').addEventListener('click',checkPd);
+$('#pdIn').addEventListener('keydown',e=>{if(e.key==='Enter')checkPd()});
+$('#pdSkip').addEventListener('click',()=>newPd(true));
+newPd(false);
+
+/* chart exercises */
+$('#ch1').innerHTML=bars([['Q1',57],['Q2',58],['Q3',62],['Q4',67]],70,v=>'₹'+v);
+mcq('ch1Q',['Costs went up.','Q4 is the highest bar.','Ingredient cost per order rose about 17% over the year, mostly after Q2, so we should check supplier prices.'],2,'The best insight says what you see (17% rise, mostly after Q2) and what to do about it. The first two only describe the chart.');
+$('#ch2').innerHTML=bars([['Aware',10000],['Signed up',4000],['Attend regularly',2800],['Improved',1680]],10000,v=>v.toLocaleString('en-IN'));
+mcq('ch2Q',['Aware → Signed up (−60%)','Signed up → Attend regularly (−30%)','Attend regularly → Improved (−40%)'],0,'Compare drops as percentages, not just counts: 10,000→4,000 loses 60%, the biggest leak. So the first fix to explore is why aware people do not sign up.');
+
+/* ---------- Case 1 ---------- */
+stepper('c1','c1Next','c1Reset',6);
+picker('c1Pick',[
+ {t:'A: Profit = Revenue − Costs, then split each side (price × volume; fixed + variable).',best:true,fb:'This is maths-based, so it is MECE, and it directly answers “why did profit fall?”.'},
+ {t:'B: Marketing, People, Product, Place.',best:false,fb:'These are generic business buckets. They don’t tell you whether revenue or cost moved, and they overlap.'},
+ {t:'C: Internal factors vs external factors.',best:false,fb:'It is MECE, but too vague to guide the analysis. You still need a way to find which numbers moved.'}]);
+const D1={orders:1080000,bill:180,ing0:6.2,ing1:7.2,staff0:5.0,staff1:5.2,rent:3.8,other:1.4};
+D1.rev=D1.orders*D1.bill/1e7;
+D1.c0=D1.ing0+D1.staff0+D1.rent+D1.other;D1.c1=D1.ing1+D1.staff1+D1.rent+D1.other;
+D1.p0=D1.rev-D1.c0;D1.p1=D1.rev-D1.c1;
+D1.fixed=(D1.staff1+D1.rent+D1.other)*1e7;
+D1.vpo=D1.ing1*1e7/D1.orders;
+const c1Shown={};
+$$('[data-c1d]').forEach(b=>b.addEventListener('click',()=>{c1Shown[b.dataset.c1d]=true;renderC1Data()}));
+function renderC1Data(){
+  let h='';
+  if(c1Shown.rev)h+=`<h5>Revenue</h5><div class="tablewrap"><table><tr><th></th><th>Last year</th><th>This year</th></tr>
+   <tr><td>Orders</td><td>10.8 lakh</td><td>10.8 lakh</td></tr><tr><td>Average bill</td><td>₹180</td><td>₹180</td></tr>
+   <tr><td><b>Revenue</b></td><td><b>${cr(D1.rev)}</b></td><td><b>${cr(D1.rev)}</b></td></tr></table></div>`;
+  if(c1Shown.cost)h+=`<h5>Costs (₹ crore)</h5><div class="tablewrap"><table><tr><th>Item</th><th>Last year</th><th>This year</th><th>Change</th></tr>
+   <tr><td>Ingredients</td><td>${D1.ing0.toFixed(1)}</td><td>${D1.ing1.toFixed(1)}</td><td>+${Math.round((D1.ing1/D1.ing0-1)*100)}%</td></tr>
+   <tr><td>Staff</td><td>${D1.staff0.toFixed(1)}</td><td>${D1.staff1.toFixed(1)}</td><td>+${Math.round((D1.staff1/D1.staff0-1)*100)}%</td></tr>
+   <tr><td>Rent</td><td>${D1.rent.toFixed(1)}</td><td>${D1.rent.toFixed(1)}</td><td>0%</td></tr>
+   <tr><td>Other</td><td>${D1.other.toFixed(1)}</td><td>${D1.other.toFixed(1)}</td><td>0%</td></tr>
+   <tr><td><b>Total costs</b></td><td><b>${D1.c0.toFixed(1)}</b></td><td><b>${D1.c1.toFixed(1)}</b></td><td>+${Math.round((D1.c1/D1.c0-1)*100)}%</td></tr>
+   <tr><td><b>Profit</b></td><td><b>${D1.p0.toFixed(2)}</b></td><td><b>${D1.p1.toFixed(2)}</b></td><td>${Math.round((D1.p1/D1.p0-1)*100)}%</td></tr></table></div>`;
+  $('#c1Data').innerHTML=h||'<p class="muted small">Click a button to ask for data.</p>';
+  const drop=D1.p0-D1.p1,ingShare=(D1.ing1-D1.ing0)/drop*100;
+  $('#c1Calc').innerHTML=`<ul>
+   <li><b>Revenue is flat</b> (orders and bill both unchanged), so demand is not the problem.</li>
+   <li><b>Profit fell ${cr(drop)}</b> (${Math.round(drop/D1.p0*100)}%, the “roughly 40%” in the prompt), and margin fell from ${(D1.p0/D1.rev*100).toFixed(1)}% to ${(D1.p1/D1.rev*100).toFixed(1)}%.</li>
+   <li><b>Ingredients rose ${cr(D1.ing1-D1.ing0)}</b>, about <b>${Math.round(ingShare)}%</b> of the drop. Ingredient cost per order went from about ₹${Math.round(D1.ing0*1e7/D1.orders)} to ₹${Math.round(D1.vpo)}.</li>
+   <li><b>So what?</b> This is a cost problem, specifically ingredient prices. Focus there (suppliers, wastage, menu mix) before touching marketing.</li></ul>
+   <p class="muted small">Tip: if you had checked only “revenue”, you might have wasted time on marketing ideas. Checking both sides of the tree first saves time.</p>`;
+}
+renderC1Data();
+function c1Sim(){
+  const p=+$('#c1p').value,d=+$('#c1d').value/100;
+  $('#c1p_v').textContent='+₹'+p;$('#c1d_v').textContent=(d*100).toFixed(1)+'%';
+  const N=D1.orders*(1-d),profit=(N*(D1.bill+p-D1.vpo)-D1.fixed)/1e7;
+  const m=D1.bill-D1.vpo;const be=p>0?p/(m+p)*100:0;
+  const el=$('#c1np');el.textContent=cr(profit);el.className=profit<D1.p1?'neg':'';
+  $('#c1be').textContent=p>0?be.toFixed(1)+'%':'n/a';
+  $('#c1msg').textContent=p===0?'With no price change there is nothing to test. Try +₹6.':profit>=D1.p0?'🎯 This restores last year’s profit.':profit>D1.p1?`Better than now (${cr(D1.p1)}), but still short of last year’s ${cr(D1.p0)}. Combine with supplier savings.`:'Worse than doing nothing: the lost orders cost more than the price rise earns. Lower the price rise or the risk of losing customers.';
+}
+$('#c1p').addEventListener('input',c1Sim);$('#c1d').addEventListener('input',c1Sim);c1Sim();
+
+/* ---------- Case 2 ---------- */
+stepper('c2','c2Next','c2Reset',5);
+picker('c2Pick',[
+ {t:'A: Is it working? Can it be delivered at 3x scale? Is it worth the money? What are the risks?',best:true,fb:'Four MECE questions that directly answer “should we fund the expansion?”.'},
+ {t:'B: Fundraising, Marketing, Operations, Legal.',best:false,fb:'These are NGO functions, not the decision. They do not tell you whether to scale.'},
+ {t:'C: Pros and cons of expansion.',best:false,fb:'Too loose. A pros/cons list is easy to start but is not MECE and does not say what to investigate.'}]);
+const c2Shown={};
+$$('[data-c2d]').forEach(b=>b.addEventListener('click',()=>{c2Shown[b.dataset.c2d]=true;renderC2Data()}));
+function renderC2Data(){
+  let h='';
+  if(c2Shown.out)h+=`<h5>Outcomes</h5><ul><li>60% of children in program centres moved up at least one reading level in a year.</li><li>25% did so in comparison villages without a centre.</li><li>Attendance averages 70%.</li></ul>`;
+  if(c2Shown.cost)h+=`<h5>Costs</h5><ul><li>Current annual cost: ₹1.5 crore for 100 centres, serving about 3,000 children.</li><li>So cost per child is about ₹5,000 a year.</li></ul>`;
+  if(c2Shown.ops)h+=`<h5>Delivery &amp; staff</h5><ul><li>One tutor per centre (about 30 children each).</li><li>Tutor turnover is about 40% a year.</li><li>Training a new tutor takes 3 weeks.</li></ul>`;
+  $('#c2Data').innerHTML=h||'<p class="muted small">Click a button to ask for data.</p>';
+}
+renderC2Data();
+function c2Calc(){
+  const n=+$('#c2n').value,c=+$('#c2c').value,f=+$('#c2f').value/100;
+  $('#c2n_v').textContent=n+' centres';$('#c2c_v').textContent='₹'+c.toLocaleString('en-IN');$('#c2f_v').textContent=Math.round(f*100)+'%';
+  const kids=n*30,cost=kids*c/1e7,budget=3,effect=0.35*f;
+  const helped=kids*effect;
+  const perHelped=c/effect;
+  const maxN=Math.floor(budget*1e7/(30*c)/10)*10;
+  $('#c2Out').innerHTML=`<div class="metric"><small>Annual cost</small><b class="${cost>budget?'neg':''}">${cr(cost)}</b></div>
+   <div class="metric"><small>Budget</small><b>₹3 cr</b></div>
+   <div class="metric"><small>Extra children improved vs no program</small><b>${Math.round(helped).toLocaleString('en-IN')}</b></div>
+   <div class="metric"><small>Cost per extra child improved</small><b>₹${Math.round(perHelped).toLocaleString('en-IN')}</b></div>`;
+  $('#c2Msg').textContent=cost>budget?`Over budget by ${cr(cost-budget)}. At this cost per child you can afford about ${maxN} centres.`:`Within budget, with ${cr(budget-cost)} to spare. “Extra children improved” = children × (60% − 25%) × share of the effect that survives at scale.`;
+}
+['c2n','c2c','c2f'].forEach(id=>$('#'+id).addEventListener('input',c2Calc));c2Calc();
+
+/* ---------- Case 3 ---------- */
+stepper('c3','c3Next','c3Reset',5);
+picker('c3Pick',[
+ {t:'A: Follow the five steps; for each, split time into work and waiting.',best:true,fb:'A process-based tree is MECE and points straight at the bottleneck.'},
+ {t:'B: People, Technology, Policy.',best:false,fb:'It sounds sensible, but it does not tell you where the 10 days go.'},
+ {t:'C: Ask staff for their ideas to speed things up.',best:false,fb:'Useful later, but start with data on where the time goes, otherwise you chase opinions.'}]);
+const S3=[['Form review',0.2,0.5],['Document verification',0.5,4.5],['Manager approval',0.1,2.0],['Payment confirmation',0.1,1.0],['Welcome and onboarding',0.3,0.8]];
+const tot3=S3.reduce((a,s)=>a+s[1]+s[2],0),wait3=S3.reduce((a,s)=>a+s[2],0);
+$('#c3Bars').innerHTML=S3.map(s=>{const t=s[1]+s[2];return `<div class="brow"><span>${esc(s[0])}</span><div class="btrack" style="width:100%"><i class="seg-work" style="width:${s[1]/5*100}%"></i><i class="seg-wait" style="width:${s[2]/5*100}%"></i></div><b>${t.toFixed(1)} d</b></div>`}).join('');
+$('#c3Insight').innerHTML=`<strong>Insight</strong>The total is ${tot3.toFixed(1)} days, but only ${(tot3-wait3).toFixed(1)} days are real work. <b>${Math.round(wait3/tot3*100)}% is waiting.</b> Document verification alone is ${Math.round((S3[1][1]+S3[1][2])/tot3*100)}% of the time, so it is the bottleneck.`;
+const FIX=[
+ ['Let coordinators approve routine cases under a set limit',1.5,'Low'],
+ ['Automatic welcome email and kit tracking',0.6,'Low'],
+ ['Verify and approve routine cases in parallel',0.5,'Low'],
+ ['Add a second full-time verifier',2.0,'Medium'],
+ ['Online payment gateway with auto-confirmation',0.9,'Medium'],
+ ['Online document upload with automatic format checks',1.8,'High'],
+ ['Send reminder emails asking participants to submit sooner',0,'Low']
+];
+$('#c3Fixes').innerHTML=FIX.map((f,i)=>`<div class="check"><input type="checkbox" id="fx${i}" data-i="${i}"><label for="fx${i}">${esc(f[0])} <span class="pill ${f[2]==='Low'?'easy':f[2]==='Medium'?'med':'work'}">${f[2]} effort</span> <span class="muted small">saves ${f[1]} d</span></label></div>`).join('');
+function c3Calc(){
+  let saved=0;$$('#c3Fixes input').forEach(c=>{if(c.checked)saved+=FIX[+c.dataset.i][1]});
+  const t=tot3-saved;$('#c3Saved').textContent=saved.toFixed(1);const el=$('#c3Total');el.textContent=t.toFixed(1)+' d';el.className=t<=3?'':'neg';
+  const reminder=$('#fx6').checked;
+  $('#c3Msg').textContent=(t<=3?'🎯 Target reached. ':'')+(reminder?'Reminder emails save nothing: the delay is inside SkillUp, not on the participant side. ':'')+(t>3?'You need to save at least 7 days. Start with the low-effort fixes, then add the bigger ones.':'Nice. Sequence the low-effort fixes first so participants feel the improvement soon.');
+}
+$('#c3Fixes').addEventListener('change',c3Calc);c3Calc();
+
+/* ---------- decision matrix ---------- */
+const DM={crit:[['Impact on reading',4],['Cost (5 = cheapest)',3],['Speed to launch',2],['Feasibility / low risk',3]],opts:[['A: New villages',[4,2,3,3]],['B: Deepen existing',[3,4,5,4]],['C: Digital pilot',[3,3,2,2]]]};
+function renderDm(){
+  let h='<tr><th>Criteria</th><th>Weight (1–5)</th>'+DM.opts.map(o=>`<th>${esc(o[0])}</th>`).join('')+'</tr>';
+  DM.crit.forEach((c,ci)=>{h+=`<tr><td>${esc(c[0])}</td><td><input type="number" min="1" max="5" value="${c[1]}" data-w="${ci}" aria-label="Weight for ${esc(c[0])}"></td>`+DM.opts.map((o,oi)=>`<td><input type="number" min="1" max="5" value="${o[1][ci]}" data-o="${oi}" data-c="${ci}" aria-label="${esc(o[0])} score for ${esc(c[0])}"></td>`).join('')+'</tr>'});
+  h+='<tr><td><b>Weighted total</b></td><td></td>'+DM.opts.map((o,oi)=>`<td><b id="dmT${oi}"></b></td>`).join('')+'</tr>';
+  $('#dmTable').innerHTML=h;dmCalc();
+}
+function dmCalc(){
+  const tot=DM.opts.map(o=>o[1].reduce((a,s,i)=>a+s*DM.crit[i][1],0));
+  tot.forEach((t,i)=>{$('#dmT'+i).textContent=t});
+  const max=Math.max.apply(null,tot),w=tot.map((t,i)=>t===max?DM.opts[i][0]:null).filter(Boolean);
+  $('#dmOut').innerHTML=`<b>Top option: ${esc(w.join(' and '))}</b><p class="small muted" style="margin:4px 0 0">Now change a weight (for example make Impact worth 5 and Cost worth 1). Does the winner change? If a small change flips the answer, say so in your recommendation, and name the assumption you trust least.</p>`;
+}
+$('#dmTable').addEventListener('input',e=>{
+  const t=e.target;let v=Math.min(5,Math.max(1,parseInt(t.value,10)||1));
+  if(t.dataset.w!==undefined)DM.crit[+t.dataset.w][1]=v;
+  else if(t.dataset.o!==undefined)DM.opts[+t.dataset.o][1][+t.dataset.c]=v;
+  dmCalc();
+});
+renderDm();
+
+/* ---------- recommendation builder ---------- */
+const RB=['rbAns','rbR1','rbR2','rbR3','rbRisk','rbNext'];
+function rbRender(){
+  const v=id=>$('#'+id).value.trim();
+  const a=v('rbAns'),r=[v('rbR1'),v('rbR2'),v('rbR3')].filter(Boolean),k=v('rbRisk'),n=v('rbNext');
+  let t='';
+  if(a)t+=a.replace(/\.?$/,'.')+' ';
+  if(r.length){t+='There are '+(r.length===1?'one reason':r.length===2?'two reasons':'three reasons')+'. ';r.forEach((x,i)=>{t+=['First, ','Second, ','Third, '][i]+x.replace(/^\w/,c=>c.toLowerCase()).replace(/\.?$/,'.')+' '})}
+  if(k)t+='The main risk is that '+k.replace(/^\w/,c=>c.toLowerCase()).replace(/\.?$/,'.')+' ';
+  if(n)t+='As next steps, '+n.replace(/^\w/,c=>c.toLowerCase()).replace(/\.?$/,'.');
+  $('#rbOut').textContent=t.trim()||'Fill in the boxes to see your recommendation as a short speech.';
+  const words=t.trim()?t.trim().split(/\s+/).length:0;
+  const checks=[[!!a,'Answer given first'],[r.length>=2,'At least two reasons'],[/\d/.test(r.join(' ')),'At least one reason contains a number'],[!!k,'A risk is named'],[!!n,'Next steps are concrete'],[words>0&&words<=140,`Short enough to say in about a minute (${words} words, aim for under 140)`]];
+  $('#rbChecks').innerHTML=checks.map(c=>`<div class="checkline"><b class="${c[0]?'y':'n'}">${c[0]?'✓':'✗'}</b><span>${esc(c[1])}</span></div>`).join('');
+}
+RB.forEach(id=>$('#'+id).addEventListener('input',rbRender));
+$('#rbLoad').addEventListener('click',()=>{
+  $('#rbAns').value='I recommend fixing ingredient costs first, with a small price rise as a backup.';
+  $('#rbR1').value='Revenue is flat, so demand is not the problem.';
+  $('#rbR2').value='Ingredients rose ₹1.0 crore of the ₹1.2 crore profit drop, about 83%.';
+  $('#rbR3').value='A ₹6 price rise adds about ₹0.65 crore if we lose fewer than 5% of orders.';
+  $('#rbRisk').value='Customers may leave if the price rise is visible, and supplier talks may take a quarter.';
+  $('#rbNext').value='collect three supplier quotes this month and pilot the price change in three outlets.';
+  rbRender();
+});
+$('#rbClear').addEventListener('click',()=>{RB.forEach(id=>$('#'+id).value='');rbRender()});
+$('#rbCopy').addEventListener('click',()=>{
+  const t=$('#rbOut').textContent;const done=()=>{$('#rbCopyMsg').textContent='Copied.';setTimeout(()=>$('#rbCopyMsg').textContent='',2000)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,()=>{$('#rbCopyMsg').textContent='Select and copy manually.'})}
+  else $('#rbCopyMsg').textContent='Select and copy manually.';
+});
+rbRender();
+
+/* ---------- practice cases ---------- */
+const QS=[
+{id:'k1',ty:'Profitability',lv:'easy',q:'A school canteen’s monthly profit has fallen by a third. The principal wants it fixed.',
+ cq:['What is the target and timeline?','Is the fall across all items and months?','Can prices or the menu change?'],
+ st:'Profit = Revenue (students served × average spend) − Costs (ingredients, staff, wastage, utilities). Also check outside factors such as a new vendor or rule change.',
+ hints:['Check which side moved before listing ideas.','Wastage is a variable cost that is easy to miss.','Quantify: which cost grew most?']},
+{id:'k2',ty:'Market entry',lv:'med',q:'A Bangalore coaching institute wants to open a centre in Mysuru. Should it?',
+ cq:['What is the goal of opening there (profit, brand, reach)?','Budget and timeline?','Which courses are planned?'],
+ st:'Market (students, demand, growth) · Competition · Capabilities (teachers, brand) · Economics (investment, break-even) · Risks.',
+ hints:['Use a guesstimate for the number of target students.','Compute break-even students per batch.','End with go / no-go / go-with-conditions.']},
+{id:'k3',ty:'Operations',lv:'med',q:'A government office takes 25 days to issue certificates. Citizens complain. How can it be cut?',
+ cq:['What is the target time?','Which certificate types and volumes?','Which steps involve citizens vs staff?'],
+ st:'Map the steps in order; for each, separate work and waiting time; find the bottleneck; then remove, automate, parallelise or delegate.',
+ hints:['Waiting is usually bigger than working.','Check rework: are applications being returned for errors?','List quick wins vs larger changes.']},
+{id:'k4',ty:'Program',lv:'med',q:'A health NGO’s free eye camps have low attendance. The donor is asking whether to continue funding them.',
+ cq:['What is attendance now vs the target?','Where and how are camps announced?','What does success look like (eyes screened, glasses given)?'],
+ st:'Funnel: aware → able to reach → willing to come → attends → gets treatment. Add cost per person served and alternatives.',
+ hints:['Find the biggest leak in the funnel in % terms.','Compare cost per person screened with other approaches.','Distinguish outputs (people screened) from outcomes (vision problems treated).']},
+{id:'k5',ty:'Growth',lv:'med',q:'A non-profit that trains 1,000 people a year wants to double that within two years.',
+ cq:['Is the aim exactly double, and by when?','Funding available?','Any quality standards that must not drop?'],
+ st:'People trained = batches × participants per batch. Ways to grow: bigger batches, more batches, new locations, partners. Constraints: trainers, funding, quality.',
+ hints:['Which driver is easiest to increase?','Compute the trainers required.','Name the biggest risk to quality.']},
+{id:'k6',ty:'Pricing',lv:'easy',q:'A skills company is launching a 3-month course. How should it set the fee?',
+ cq:['Goal: profit, reach or both?','Who are the learners?','What do similar courses cost?'],
+ st:'Cost to deliver (floor) · What learners will pay (value) · Competitor prices · Options such as scholarships or instalments.',
+ hints:['Start with cost per learner, then check against what learners can pay.','Consider different prices for different segments.','Compute break-even learners at your price.']},
+{id:'k7',ty:'Cost reduction',lv:'easy',q:'A company’s annual conference costs ₹40 lakh and the CFO wants it cut by 25%.',
+ cq:['Is 25% a hard target?','Which outcomes must not suffer?','Is the number of attendees fixed?'],
+ st:'Split costs into venue, food, travel, materials, speakers and tech; mark fixed vs variable; test each for savings and for the effect on the experience.',
+ hints:['25% of ₹40 lakh is ₹10 lakh. Where can ₹10 lakh come from?','Which costs scale with attendees?','Which cuts would hurt the purpose of the event?']},
+{id:'k8',ty:'Prioritisation',lv:'med',q:'An NGO has money for only 2 of 5 proposed projects. How should it choose?',
+ cq:['What is the main goal: reach, depth or learning?','Any must-fund constraints?','Time to deliver results?'],
+ st:'Choose 4 criteria (impact, cost, feasibility, risk), weigh them, score projects, and test whether the answer changes if weights change.',
+ hints:['Use the decision matrix above.','Check for projects that depend on each other.','Present your top 2 and the “runner-up” and why.']}
+];
+const prac=store.get('prac',{});let pracFilter='all';
+const LV={easy:['Easy','easy'],med:['Medium','med']};
+function pracRender(){
+  const f=pracFilter;const types=['all'].concat(Array.from(new Set(QS.map(q=>q.ty))));
+  const list=QS.filter(q=>f==='all'||q.ty===f);
+  const done=QS.filter(q=>prac[q.id]&&prac[q.id].done).length;
+  $('#pracCount').textContent=done+' of '+QS.length+' attempted';
+  $('#pracFilter').innerHTML=types.map(t=>`<button class="btn ${f===t?'':'ghost'} small" data-f="${esc(t)}">${t==='all'?'All':esc(t)}</button>`).join('');
+  $('#pracList').innerHTML=list.map(q=>{
+    const st=prac[q.id]||{};
+    return `<div class="q ${st.done?'done':''}" data-id="${q.id}">
+      <span class="pill ${LV[q.lv][1]}">${LV[q.lv][0]}</span> <span class="muted small">${esc(q.ty)}</span>
+      <h4>${esc(q.q)}</h4>
+      <p class="small muted" style="margin:2px 0">Clarifying questions to consider: ${q.cq.map(esc).join(' · ')}</p>
+      <textarea data-notes="1" placeholder="Write your clarifying questions, structure, hypothesis and recommendation…" aria-label="Notes for ${esc(q.q)}">${esc(st.notes||'')}</textarea>
+      <div class="row" style="margin:8px 0">
+        <button class="btn ghost small" data-hint="1">Hint (${st.hints||0}/${q.hints.length})</button>
+        <button class="btn ghost small" data-model="1">${st.model?'Hide':'Show'} structure hint</button>
+        <label class="row small"><input type="checkbox" data-done="1" ${st.done?'checked':''} style="width:18px;height:18px;accent-color:var(--accent)"> I attempted this</label>
+      </div>
+      ${(st.hints?q.hints.slice(0,st.hints).map((h,i)=>`<div class="hint"><b>Hint ${i+1}:</b> ${esc(h)}</div>`).join(''):'')}
+      ${st.model?`<div class="model"><b>Structure hint:</b> ${esc(q.st)}<br><span class="muted small">No full solution is given on purpose. Check your answer against the 5-point checklist above.</span></div>`:''}
+    </div>`;}).join('');
+}
+$('#pracFilter').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pracFilter=b.dataset.f;pracRender()});
+$('#pracList').addEventListener('click',e=>{
+  const card=e.target.closest('.q');if(!card)return;const id=card.dataset.id;const q=QS.find(x=>x.id===id);
+  prac[id]=prac[id]||{};
+  if(e.target.dataset.hint){prac[id].hints=Math.min((prac[id].hints||0)+1,q.hints.length)}
+  else if(e.target.dataset.model){prac[id].model=!prac[id].model}
+  else if(e.target.dataset.done){prac[id].done=e.target.checked}
+  else return;
+  store.set('prac',prac);pracRender();
+});
+$('#pracList').addEventListener('input',e=>{
+  if(!e.target.dataset.notes)return;const id=e.target.closest('.q').dataset.id;
+  prac[id]=prac[id]||{};prac[id].notes=e.target.value;store.set('prac',prac);
+});
+const chk=store.get('chk',[false,false,false,false,false]);
+$$('[data-chk]').forEach(c=>{c.checked=!!chk[+c.dataset.chk];c.addEventListener('change',()=>{chk[+c.dataset.chk]=c.checked;store.set('chk',chk)})});
+pracRender();
+
+/* ---------- quiz ---------- */
+const QUIZ=[
+{q:'The interviewer finishes reading the case. What is the best first move?',o:['Start calculating immediately','Take notes, recap the problem and confirm the objective','Present a memorised framework','Ask for the final answer'],a:1,e:'Listen, note the facts, recap in your own words and confirm what success means. Rushing into analysis before confirming the objective is a very common mistake.'},
+{q:'Which of these is a MECE way to split “why did revenue fall?”',o:['Marketing, competitors, luck','Price and volume','Online, offline, weekends','Good, bad, average'],a:1,e:'Revenue = Price × Volume, so the formula is MECE by construction.'},
+{q:'Which statement is a real insight (the “so what”)?',o:['Costs went up 16%','Ingredients rose 16% and explain most of the profit fall, so supplier prices are the first thing to fix','Revenue is ₹19 crore','Q4 had the highest costs'],a:1,e:'An insight links the number to what it means and what to do. The others only describe the data.'},
+{q:'What is a hypothesis in a case?',o:['The final answer you must defend at all costs','A working guess you test with data and revise if wrong','A list of every possible cause','A framework name'],a:1,e:'A hypothesis focuses your work, but you drop it if the data disagrees.'},
+{q:'The interviewer gives you a hint. What should you do?',o:['Ignore it, since you have your own plan','Take it as help, and adapt your path','Argue','Start over completely'],a:1,e:'Hints are guidance. Show you can listen and adjust.'},
+{q:'In what order should the final recommendation be delivered?',o:['Evidence, then evidence, then the answer','Answer first, then reasons, risks and next steps','Risks first, then the answer','Only the answer'],a:1,e:'Answer-first (the pyramid principle) keeps it clear. Always add risks and next steps.'},
+{q:'“Number of children tutored” in a literacy program is best described as an…',o:['Outcome','Output','Impact','Baseline'],a:1,e:'It is what the program delivers (an output). The outcome is the change for the children, such as improved reading.'},
+{q:'You know a standard framework by heart. How should you use it in a case?',o:['Recite it fully, no matter the case','Use it as a building block and tailor the structure to this case’s objective','Never use frameworks','Use two frameworks at once, always'],a:1,e:'Frameworks are starting points, not scripts. Tailoring shows real thinking.'},
+{q:'Fixed costs are ₹60,000, price is ₹50 and variable cost is ₹30 per unit. What is the break-even volume?',o:['1,200 units','2,000 units','3,000 units','6,000 units'],a:2,e:'Break-even = fixed ÷ (price − variable) = 60,000 ÷ 20 = 3,000 units.'},
+{q:'In the SkillUp process case, 9 of 10 days were waiting. What does that suggest?',o:['Staff are working too slowly','Fix queues and bottlenecks rather than pushing people to work faster','Add more steps','Nothing'],a:1,e:'When most of the time is waiting, the leverage is in removing queues and bottlenecks, not in speeding up the actual work.'}
+];
+let qi=0,qs=0,answered=false;
+function quizRender(){
+  const box=$('#quizBox'),end=$('#quizEnd');
+  if(qi>=QUIZ.length){
+    box.innerHTML='';end.style.display='block';
+    const best=Math.max(store.get('quizBest',0),qs);store.set('quizBest',best);
+    $('#quizScore').textContent=qs+' / '+QUIZ.length;$('#quizBest').textContent=best+' / '+QUIZ.length;
+    $('#quizMsg').textContent=qs>=9?'Excellent. Move on to timing yourself on practice cases.':qs>=7?'Good. Revisit the sections for the ones you missed.':'Worth another pass through sections 2 to 7, then retry.';
+    return;
+  }
+  end.style.display='none';answered=false;const q=QUIZ[qi];
+  box.innerHTML=`<p class="muted small">Question ${qi+1} of ${QUIZ.length}</p><h3 style="margin-top:0;font-family:var(--sans);font-size:1.1rem">${esc(q.q)}</h3>`+q.o.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')+'<div id="quizFb"></div>';
+}
+$('#quizBox').addEventListener('click',e=>{
+  const b=e.target.closest('.opt');
+  if(b&&!answered){
+    answered=true;const q=QUIZ[qi],i=+b.dataset.i;
+    $$('#quizBox .opt').forEach((x,j)=>{x.disabled=true;if(j===q.a)x.classList.add('right')});
+    if(i===q.a)qs++;else b.classList.add('wrong');
+    $('#quizFb').innerHTML=`<div class="fb"><b>${i===q.a?'Correct.':'Not quite.'}</b> ${esc(q.e)}</div><button class="btn small" id="quizNext" style="margin-top:10px">${qi===QUIZ.length-1?'See score':'Next question'}</button>`;
+    return;
+  }
+  if(e.target.id==='quizNext'){qi++;quizRender()}
+});
+$('#quizRetry').addEventListener('click',()=>{qi=0;qs=0;quizRender();$('#quiz').scrollIntoView()});
+quizRender();
+
+/* ---------- plan ---------- */
+const PLAN=[
+['Day 1','Read “Start here” and learn the terminology. Play the step-order game until you can say the seven steps from memory.'],
+['Day 2','Clarifying questions and issue trees. Explore the profit tree and finish the MECE exercises.'],
+['Day 3','Framework toolkit. For each framework, write one sentence on when you would use it.'],
+['Day 4','Case maths and chart reading. Do 10 minutes of percentage drills.'],
+['Day 5','Work through Case 1 (Chai Corner) without clicking ahead. Compare with the model answer.'],
+['Day 6','Case 2 (Read Right): focus on outputs vs outcomes and cost per beneficiary.'],
+['Day 7','Case 3 (SkillUp) and the decision matrix. Then practise the recommendation builder aloud.'],
+['Day 8','Practice cases 1 to 3. Time yourself: structure in 2 minutes, recommendation in under 1 minute.'],
+['Day 9','Practice cases 4 to 6. Ask a friend to play interviewer and give you hints.'],
+['Day 10','Practice cases 7 and 8, then retake the quiz. Redo your weakest case without hints.']
+];
+const planDone=store.get('plan',[]);
+$('#planList').innerHTML=PLAN.map((p,i)=>`<div class="check"><input type="checkbox" id="pl${i}" data-p="${i}" ${planDone.indexOf(i)>-1?'checked':''}><label for="pl${i}"><b>${p[0]}:</b> ${esc(p[1])}</label></div>`).join('');
+$('#planList').addEventListener('change',e=>{
+  const i=+e.target.dataset.p;if(isNaN(i))return;
+  const s=new Set(store.get('plan',[]));e.target.checked?s.add(i):s.delete(i);store.set('plan',Array.from(s));
+});
+
+/* ---------- reset ---------- */
+$('#resetAll').addEventListener('click',()=>{if(confirm('Reset all saved progress, notes and quiz scores on this device?')){store.clear();location.reload()}});
+})();
+</script>
+</body>
+</html>
